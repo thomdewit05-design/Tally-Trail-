@@ -1,0 +1,19 @@
+name: Core tests
+
+on:
+  push:
+    paths:
+      - "TallyTrailCore/**"
+      - ".github/workflows/core-tests.yml"
+  pull_request:
+    paths:
+      - "TallyTrailCore/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run unit tests
+        run: swift test --package-path TallyTrailCore
