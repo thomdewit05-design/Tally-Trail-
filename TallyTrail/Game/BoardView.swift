@@ -60,6 +60,15 @@ struct BoardView: View {
                     tile(at: position, layout: layout)
                 }
 
+                // A hinted path: dashed line plus a ring on each of its tiles.
+                PathLine(points: model.hintPath.map(layout.center(of:)))
+                    .stroke(
+                        Color.primary,
+                        style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round, dash: [2, 9])
+                    )
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+
                 if let last = model.path.last, let sum = model.runningSum {
                     SumBubble(sum: sum, matches: model.matchingTargetIndex != nil)
                         .position(bubblePosition(above: last, layout: layout))
@@ -68,6 +77,8 @@ struct BoardView: View {
                 }
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("board-\(model.puzzle.key)")
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .local)
@@ -89,14 +100,17 @@ struct BoardView: View {
         let digit = model.board.digit(at: position)
         let isCleared = model.session.isCleared(position)
         let isSelected = model.path.contains(position)
-        return TileView(digit: digit, isSelected: isSelected, isCleared: isCleared, size: layout.tile)
+        let isHinted = model.hintPath.contains(position)
+        return TileView(digit: digit, isSelected: isSelected, isHinted: isHinted, isCleared: isCleared, size: layout.tile)
             .frame(width: layout.tile, height: layout.tile)
             .position(layout.center(of: position))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(
                 String(localized: "\(digit), row \(position.row + 1), column \(position.column + 1)")
             )
-            .accessibilityValue(isSelected ? String(localized: "Selected") : "")
+            .accessibilityValue(
+                isSelected ? String(localized: "Selected") : (isHinted ? String(localized: "Hint") : "")
+            )
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { model.activate(position) }
             .accessibilityIdentifier("tile-\(position.row)-\(position.column)")
@@ -107,6 +121,7 @@ struct BoardView: View {
 struct TileView: View {
     let digit: Int
     let isSelected: Bool
+    var isHinted = false
     let isCleared: Bool
     let size: CGFloat
 
@@ -117,6 +132,11 @@ struct TileView: View {
             .overlay {
                 // Selection is shown by an outline as well as by colour.
                 shape.strokeBorder(Color.primary, lineWidth: isSelected ? max(size * 0.05, 2) : 0)
+            }
+            .overlay {
+                if isHinted, !isSelected {
+                    shape.strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: max(size * 0.06, 3), dash: [6, 5]))
+                }
             }
             .overlay {
                 Text(verbatim: String(digit))

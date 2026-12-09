@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "TallyTrailCore",
+    platforms: [.iOS(.v16), .macOS(.v13)],
     products: [
         .library(name: "TallyTrailCore", targets: ["TallyTrailCore"])
     ],

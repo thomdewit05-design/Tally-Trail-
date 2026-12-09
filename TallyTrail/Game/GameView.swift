@@ -2,21 +2,16 @@ import SwiftUI
 import TallyTrailCore
 
 struct GameView: View {
+    @EnvironmentObject private var app: AppModel
     @ObservedObject var model: GameViewModel
+    /// The board the win screen offers next, if any.
+    let next: PuzzleID?
+    let onNext: (PuzzleID) -> Void
     let onClose: () -> Void
 
     var body: some View {
         VStack(spacing: 20) {
-            HStack {
-                Button(action: onClose) {
-                    Image(systemName: "xmark")
-                        .font(.body.weight(.semibold))
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(Text("Close"))
-                .accessibilityIdentifier("game-close")
-                Spacer()
-            }
+            header
 
             TargetsRow(model: model)
 
@@ -29,6 +24,7 @@ struct GameView: View {
             .modifier(Shake(animatableData: CGFloat(model.rejectionCount)))
 
             BoardView(model: model)
+                .frame(maxWidth: model.isTutorial ? 260 : .infinity)
 
             if model.isStuck {
                 Label {
@@ -44,23 +40,11 @@ struct GameView: View {
                 .transition(.opacity)
             }
 
-            HStack(spacing: 24) {
-                undoButton
-                Button {
-                    model.restart()
-                } label: {
-                    Label {
-                        Text("Start over")
-                    } icon: {
-                        Image(systemName: "arrow.counterclockwise")
-                    }
-                    .font(.headline)
-                    .frame(minHeight: 44)
-                    .padding(.horizontal, 12)
+            if !model.isTutorial {
+                HStack(spacing: 24) {
+                    undoButton
+                    restartButton
                 }
-                .buttonStyle(.bordered)
-                .disabled(!model.canRestart)
-                .accessibilityIdentifier("restart")
             }
 
             Spacer(minLength: 0)
@@ -69,14 +53,80 @@ struct GameView: View {
         .padding(.top, 8)
         .overlay {
             if model.session.isSolved {
-                WinView(stars: model.session.stars ?? 1, seconds: model.session.elapsedSeconds, onDone: onClose)
+                if model.isTutorial {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 96))
+                        .foregroundStyle(Color.accentColor)
+                        .transition(.scale.combined(with: .opacity))
+                        .accessibilityHidden(true)
+                } else {
+                    WinView(
+                        stars: model.session.stars ?? 1,
+                        seconds: model.session.elapsedSeconds,
+                        shareText: shareText,
+                        onNext: nextAction,
+                        onDone: onClose
+                    )
                     .transition(.opacity.combined(with: .scale(scale: 0.9)))
+                }
             }
         }
     }
-}
 
-extension GameView {
+    private var nextAction: (() -> Void)? {
+        guard let next else { return nil }
+        return { onNext(next) }
+    }
+
+    /// Sharing is offered once the whole daily set of today is done.
+    private var shareText: String? {
+        guard case .daily(let day, _) = model.puzzle, day == app.today, app.progress.isDayComplete(day) else {
+            return nil
+        }
+        return app.shareText
+    }
+
+    @ViewBuilder
+    private var header: some View {
+        if model.isTutorial {
+            Color.clear.frame(height: 44)
+        } else {
+            HStack {
+                Button(action: onClose) {
+                    Image(systemName: "xmark")
+                        .font(.body.weight(.semibold))
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(Text("Close"))
+                .accessibilityIdentifier("game-close")
+
+                Spacer()
+                PuzzleTitle(puzzle: model.puzzle)
+                Spacer()
+
+                Button {
+                    model.requestHint()
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "lightbulb")
+                        if model.hintNeedsReward {
+                            Image(systemName: "play.rectangle")
+                                .font(.caption)
+                        }
+                    }
+                    .font(.body.weight(.semibold))
+                    .frame(minWidth: 44, minHeight: 44)
+                }
+                .disabled(model.isStuck || model.session.isSolved)
+                .accessibilityLabel(Text("Hint"))
+                .accessibilityValue(
+                    model.hintNeedsReward ? String(localized: "After a video") : String(localized: "Free")
+                )
+                .accessibilityIdentifier("hint")
+            }
+        }
+    }
+
     private var undoButton: some View {
         Button {
             model.undo()
@@ -92,17 +142,83 @@ extension GameView {
         }
         .buttonStyle(.bordered)
         .overlay(alignment: .topTrailing) {
-            Text(verbatim: String(model.session.undosRemaining))
-                .font(.caption.weight(.bold).monospacedDigit())
-                .padding(6)
-                .background(Color(.systemBackground), in: Circle())
-                .overlay(Circle().strokeBorder(Color.secondary, lineWidth: 1))
-                .offset(x: 10, y: -10)
-                .accessibilityHidden(true)
+            Group {
+                if model.undoNeedsReward {
+                    // Says up front what the video gives.
+                    HStack(spacing: 2) {
+                        Image(systemName: "play.rectangle")
+                        Text(verbatim: "+\(app.config.undosPerReward)")
+                    }
+                } else {
+                    Text(verbatim: String(model.session.undosRemaining))
+                }
+            }
+            .font(.caption.weight(.bold).monospacedDigit())
+            .padding(6)
+            .background(Color(.systemBackground), in: Capsule())
+            .overlay(Capsule().strokeBorder(Color.secondary, lineWidth: 1))
+            .offset(x: 10, y: -10)
+            .accessibilityHidden(true)
         }
-        .disabled(!model.session.canUndo)
-        .accessibilityValue(String(localized: "\(model.session.undosRemaining) left"))
+        .disabled(!model.session.canUndo && !model.undoNeedsReward)
+        .accessibilityValue(
+            model.undoNeedsReward
+                ? String(localized: "\(app.config.undosPerReward) more after a video")
+                : String(localized: "\(model.session.undosRemaining) left")
+        )
         .accessibilityIdentifier("undo")
+    }
+
+    private var restartButton: some View {
+        Button {
+            model.restart()
+        } label: {
+            Label {
+                Text("Start over")
+            } icon: {
+                Image(systemName: "arrow.counterclockwise")
+            }
+            .font(.headline)
+            .frame(minHeight: 44)
+            .padding(.horizontal, 12)
+        }
+        .buttonStyle(.bordered)
+        .disabled(!model.canRestart)
+        .accessibilityIdentifier("restart")
+    }
+}
+
+/// Names the board in the header: its size plus the day number or level.
+struct PuzzleTitle: View {
+    let puzzle: PuzzleID
+
+    var body: some View {
+        switch puzzle {
+        case .daily(let day, let difficulty):
+            VStack(spacing: 2) {
+                Text(difficulty.title).font(.headline)
+                Text(verbatim: "#\(day.number)").font(.caption).foregroundStyle(.secondary)
+            }
+        case .practice(let level):
+            Text("Level \(level)").font(.headline)
+        case .tutorial:
+            EmptyView()
+        }
+    }
+}
+
+extension Difficulty {
+    var title: LocalizedStringKey {
+        switch self {
+        case .easy: return "Easy"
+        case .medium: return "Medium"
+        case .hard: return "Hard"
+        }
+    }
+
+    /// Language-free label such as 4×4.
+    var gridLabel: String {
+        "\(spec.size)×\(spec.size)"
     }
 }
 

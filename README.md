@@ -4,9 +4,9 @@ A daily number puzzle for iPhone: drag paths over digit tiles so each path adds 
 
 ## Layout
 
-- `TallyTrailCore/` – game logic as a Swift package with no UI code: board model, path rules, seeded generator, session state (undo, hints, score), touch-to-path input.
+- `TallyTrailCore/` – game logic as a Swift package with no UI code: board model, path rules, seeded generator, solver, session state (undo, hints, score), touch-to-path input, daily puzzle days, streak and stored progress. All tunable numbers live in `GameConfig.swift`.
 - `TallyTrail/` – the SwiftUI app. Open `TallyTrail.xcodeproj` in Xcode 16 or newer.
-- `TallyTrailUITests/` – UI tests that play a board of every level to the win screen.
+- `TallyTrailUITests/` – UI tests that play the tutorial, a full day, practice levels and the archive, and step through the calendar to check the streak.
 
 ## Tests
 
