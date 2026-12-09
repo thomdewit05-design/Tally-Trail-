@@ -49,11 +49,22 @@ final class PlayBoardUITests: XCTestCase {
         for position in path {
             tile(position, in: app).tap()
         }
+        let undo = app.buttons["undo"]
+        XCTAssertFalse(undo.isEnabled)
         tile(path[path.count - 1], in: app).tap()
-        XCTAssertFalse(tile(path[0], in: app).exists)
+        XCTAssertTrue(undo.isEnabled)
+        XCTAssertEqual(undo.value as? String, "3 left")
 
-        app.buttons["undo"].tap()
-        XCTAssertTrue(tile(path[0], in: app).waitForExistence(timeout: 2))
+        undo.tap()
+        XCTAssertFalse(undo.isEnabled)
+        XCTAssertEqual(undo.value as? String, "2 left")
+
+        // The tiles are back: the same path can be played again.
+        for position in path {
+            tile(position, in: app).tap()
+        }
+        tile(path[path.count - 1], in: app).tap()
+        XCTAssertTrue(undo.isEnabled)
     }
 
     @MainActor
