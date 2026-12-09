@@ -16,9 +16,9 @@ final class AppModel: ObservableObject {
     private let file: ProgressFile
     private let fixedDay: PuzzleDay?
 
-    init(options: LaunchOptions = .current, config: GameConfig = .standard, rewards: RewardGate = InstantRewardGate()) {
+    init(options: LaunchOptions = .current, config: GameConfig = .standard, rewards: RewardGate? = nil) {
         self.config = config
-        self.rewards = rewards
+        self.rewards = rewards ?? InstantRewardGate()
         file = ProgressFile()
         fixedDay = options.fixedDay
         if options.resetProgress {
