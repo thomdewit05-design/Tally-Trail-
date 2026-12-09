@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Real ad unit IDs from the AdMob account go here, for example
+  ca-app-pub-1234567890123456/1234567890.
+  A field that is left empty uses Google's test ad unit.
+  The AdMob app ID is the build setting ADMOB_APP_ID of the TallyTrail target.
+-->
+<plist version="1.0">
+<dict>
+	<key>Banner</key>
+	<string></string>
+	<key>Interstitial</key>
+	<string></string>
+	<key>Rewarded</key>
+	<string></string>
+</dict>
+</plist>

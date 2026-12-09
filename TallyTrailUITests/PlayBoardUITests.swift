@@ -182,18 +182,241 @@ final class PlayBoardUITests: XCTestCase {
         XCTAssertTrue(element("board-\(older.key)", in: app).waitForExistence(timeout: 10))
     }
 
+    // MARK: Advertising
+
+    /// No ads in the tutorial and on the first three boards; then a banner
+    /// under the buttons and an interstitial after every second practice
+    /// board, never within ninety seconds of the previous one.
+    @MainActor
+    func testBannerAndPracticeInterstitialFollowTheLimits() {
+        let app = launch(day: baseDay, reset: true, skipTutorial: false, ads: "stub")
+        for (index, board) in TutorialBoards.all.enumerated() {
+            XCTAssertTrue(element("board-tutorial-\(index)", in: app).waitForExistence(timeout: 5))
+            XCTAssertFalse(element("ad-banner", in: app).exists, "banner in the tutorial")
+            play(board, in: app)
+        }
+        XCTAssertTrue(element("practice", in: app).waitForExistence(timeout: 5))
+        element("practice", in: app).tap()
+
+        let banner = element("ad-banner", in: app)
+        let interstitial = element("ad-interstitial", in: app)
+        for level in 1...3 {
+            XCTAssertTrue(element("board-practice-\(level)", in: app).waitForExistence(timeout: 10))
+            XCTAssertFalse(banner.exists, "banner on board \(level)")
+            solvePractice(level, in: app)
+            element("win-next", in: app).tap()
+            XCTAssertFalse(interstitial.waitForExistence(timeout: 1), "interstitial after board \(level)")
+        }
+
+        // Fourth board: the banner is there, below the buttons and the board.
+        XCTAssertTrue(element("board-practice-4", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(banner.waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(banner.frame.minY, element("undo", in: app).frame.maxY)
+        XCTAssertGreaterThanOrEqual(banner.frame.minY, element("board-practice-4", in: app).frame.maxY)
+        saveScreenshot(named: "banner")
+
+        // The interstitial waits for the player to leave the result screen.
+        solvePractice(4, in: app)
+        XCTAssertFalse(interstitial.exists, "interstitial over the result screen")
+        element("win-next", in: app).tap()
+        XCTAssertTrue(interstitial.waitForExistence(timeout: 5))
+        saveScreenshot(named: "interstitial")
+        element("ad-close", in: app).tap()
+
+        // Board 5: only one board since the last interstitial.
+        solvePractice(5, in: app)
+        element("win-next", in: app).tap()
+        XCTAssertFalse(interstitial.waitForExistence(timeout: 1))
+
+        // Board 6: two boards since, but less than ninety seconds.
+        solvePractice(6, in: app)
+        element("win-next", in: app).tap()
+        XCTAssertFalse(interstitial.waitForExistence(timeout: 1))
+        XCTAssertTrue(element("board-practice-7", in: app).waitForExistence(timeout: 10))
+    }
+
+    /// One interstitial after the third daily board, and only once the
+    /// result screen is left.
+    @MainActor
+    func testDailyInterstitialComesAfterTheThirdBoardAndTheResultScreen() {
+        let app = launch(day: baseDay, reset: true, ads: "stub", boardsSolved: 3)
+        let today = PuzzleDay(index: baseDay)
+        let interstitial = element("ad-interstitial", in: app)
+        element("daily-0", in: app).tap()
+        for difficulty in Difficulty.allCases {
+            let puzzle = PuzzleID.daily(day: today, difficulty: difficulty)
+            XCTAssertTrue(element("board-\(puzzle.key)", in: app).waitForExistence(timeout: 10))
+            XCTAssertFalse(interstitial.exists, "interstitial before or during a board")
+            play(puzzle.makeBoard(), in: app)
+            XCTAssertTrue(element("win-view", in: app).waitForExistence(timeout: 5))
+            XCTAssertFalse(interstitial.exists, "interstitial over the result screen")
+            if difficulty != .hard {
+                element("win-next", in: app).tap()
+                XCTAssertFalse(interstitial.waitForExistence(timeout: 1), "interstitial after \(difficulty)")
+            }
+        }
+        element("win-done", in: app).tap()
+        XCTAssertTrue(interstitial.waitForExistence(timeout: 5))
+        element("ad-close", in: app).tap()
+        XCTAssertEqual(streak(in: app), "1")
+
+        // The settings screen reopens the privacy choices.
+        element("settings", in: app).tap()
+        XCTAssertTrue(element("privacy-options", in: app).waitForExistence(timeout: 5))
+        saveScreenshot(named: "settings")
+        element("privacy-options", in: app).tap()
+        XCTAssertTrue(element("ad-privacy", in: app).waitForExistence(timeout: 5))
+        element("ad-close", in: app).tap()
+    }
+
+    /// Hint, extra undos, streak rescue and an archive day each play a
+    /// rewarded video first and give the reward after it.
+    @MainActor
+    func testRewardedVideosGiveTheirRewards() {
+        let puzzle = PuzzleID.daily(day: PuzzleDay(index: baseDay), difficulty: .easy)
+        let board = puzzle.makeBoard()
+        var app = launch(day: baseDay, reset: true, ads: "stub")
+        let rewarded = element("ad-rewarded", in: app)
+        element("daily-0", in: app).tap()
+        XCTAssertTrue(element("board-\(puzzle.key)", in: app).waitForExistence(timeout: 10))
+
+        // Hint: the first one today is free, the second needs a video.
+        element("hint", in: app).tap()
+        XCTAssertFalse(rewarded.exists)
+        play(path: board.solution[0], in: app)
+        XCTAssertEqual(hintedTiles(in: app), 0)
+        element("hint", in: app).tap()
+        XCTAssertTrue(rewarded.waitForExistence(timeout: 5))
+        XCTAssertEqual(hintedTiles(in: app), 0, "hint shown before the video ended")
+        saveScreenshot(named: "rewarded")
+        element("ad-close", in: app).tap()
+        XCTAssertTrue(element("hint", in: app).waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(hintedTiles(in: app), 0)
+
+        // Undo: three free ones, then three more after a video.
+        let undo = element("undo", in: app)
+        undo.tap()
+        for _ in 0..<2 {
+            play(path: board.solution[0], in: app)
+            undo.tap()
+        }
+        play(path: board.solution[0], in: app)
+        XCTAssertEqual(undo.value as? String, "3 more after a video")
+        undo.tap()
+        XCTAssertTrue(rewarded.waitForExistence(timeout: 5))
+        element("ad-close", in: app).tap()
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        XCTAssertEqual(undo.value as? String, "3 left")
+        play(Array(board.solution.dropFirst()), in: app)
+        XCTAssertTrue(element("win-view", in: app).waitForExistence(timeout: 5))
+        element("win-done", in: app).tap()
+
+        // Archive: a day older than yesterday opens after a video.
+        element("archive", in: app).tap()
+        XCTAssertTrue(element("archive-2", in: app).waitForExistence(timeout: 5))
+        element("archive-2", in: app).tap()
+        XCTAssertTrue(element("ad-rewarded", in: app).waitForExistence(timeout: 5))
+        XCTAssertFalse(element("daily-0", in: app).exists)
+        element("ad-close", in: app).tap()
+        XCTAssertTrue(element("daily-0", in: app).waitForExistence(timeout: 5))
+
+        // Streak rescue, two days later.
+        app = launch(day: baseDay + 2, reset: false, ads: "stub")
+        XCTAssertEqual(streak(in: app), "0")
+        element("streak-rescue", in: app).tap()
+        XCTAssertTrue(element("ad-rewarded", in: app).waitForExistence(timeout: 5))
+        element("ad-close", in: app).tap()
+        XCTAssertEqual(streak(in: app), "2")
+    }
+
+    /// Without a network no ad loads: the game carries on, and a rewarded
+    /// button gives a short message and no reward.
+    @MainActor
+    func testGameCarriesOnWhenAdsFailToLoad() {
+        let puzzle = PuzzleID.daily(day: PuzzleDay(index: baseDay), difficulty: .easy)
+        let board = puzzle.makeBoard()
+        let app = launch(day: baseDay, reset: true, ads: "fail", boardsSolved: 5)
+        element("daily-0", in: app).tap()
+        XCTAssertTrue(element("board-\(puzzle.key)", in: app).waitForExistence(timeout: 10))
+        XCTAssertFalse(element("ad-banner", in: app).exists)
+
+        element("hint", in: app).tap()
+        play(path: board.solution[0], in: app)
+        element("hint", in: app).tap()
+        XCTAssertTrue(element("notice", in: app).waitForExistence(timeout: 5))
+        XCTAssertEqual(hintedTiles(in: app), 0, "reward given without a video")
+        saveScreenshot(named: "no-video")
+
+        play(Array(board.solution.dropFirst()), in: app)
+        XCTAssertTrue(element("win-view", in: app).waitForExistence(timeout: 5))
+        element("win-done", in: app).tap()
+        XCTAssertEqual(streak(in: app), "1")
+
+        element("archive", in: app).tap()
+        XCTAssertTrue(element("archive-2", in: app).waitForExistence(timeout: 5))
+        element("archive-2", in: app).tap()
+        XCTAssertTrue(element("notice", in: app).waitForExistence(timeout: 5))
+        XCTAssertFalse(element("daily-0", in: app).exists, "archive day opened without a video")
+    }
+
+    /// Launches with the real ad SDK: consent request, Apple's tracking
+    /// question, SDK start. The app must stay playable whatever the ad
+    /// servers answer.
+    @MainActor
+    func testRealAdSDKStartsAndTheGameStaysPlayable() {
+        let app = launch(day: baseDay, reset: true, ads: nil, boardsSolved: 3)
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let alert = springboard.alerts.firstMatch
+        let asked = alert.waitForExistence(timeout: 20)
+        print("TT-ATT tracking question shown: \(asked)")
+        if asked {
+            saveScreenshot(named: "tracking-question")
+            let decline = alert.buttons["Ask App Not to Track"]
+            (decline.exists ? decline : alert.buttons.firstMatch).tap()
+        }
+        XCTAssertTrue(element("home-streak", in: app).waitForExistence(timeout: 10))
+        element("practice", in: app).tap()
+        solvePractice(1, in: app)
+        saveScreenshot(named: "real-sdk-board")
+        element("win-done", in: app).tap()
+        XCTAssertTrue(element("home-streak", in: app).waitForExistence(timeout: 10))
+    }
+
     // MARK: Helpers
 
+    /// `ads` picks the stand-in for the ad SDK (`instant`, `stub`, `fail`);
+    /// nil runs the real SDK. `boardsSolved` skips the ad-free start.
     @MainActor
-    private func launch(day: Int, reset: Bool, skipTutorial: Bool = true) -> XCUIApplication {
+    private func launch(
+        day: Int, reset: Bool, skipTutorial: Bool = true, ads: String? = "instant", boardsSolved: Int? = nil
+    ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "-uitestDay", String(day),
             "-uitestReset", reset ? "YES" : "NO",
             "-uitestSkipTutorial", skipTutorial ? "YES" : "NO"
         ]
+        if let ads {
+            app.launchArguments += ["-uitestAds", ads]
+        }
+        if let boardsSolved {
+            app.launchArguments += ["-uitestBoardsSolved", String(boardsSolved)]
+        }
         app.launch()
         return app
+    }
+
+    /// Solves a practice level and leaves the result screen showing.
+    @MainActor
+    private func solvePractice(_ level: Int, in app: XCUIApplication) {
+        XCTAssertTrue(element("board-practice-\(level)", in: app).waitForExistence(timeout: 10), "level \(level) not shown")
+        play(PuzzleID.practice(level: level).makeBoard(), in: app)
+        XCTAssertTrue(element("win-view", in: app).waitForExistence(timeout: 5), "level \(level) not solved")
+    }
+
+    @MainActor
+    private func hintedTiles(in app: XCUIApplication) -> Int {
+        app.descendants(matching: .any).matching(NSPredicate(format: "value == %@", "Hint")).count
     }
 
     @MainActor
@@ -215,7 +438,12 @@ final class PlayBoardUITests: XCTestCase {
 
     @MainActor
     private func play(_ board: Board, in app: XCUIApplication) {
-        for path in board.solution {
+        play(board.solution, in: app)
+    }
+
+    @MainActor
+    private func play(_ paths: [[Position]], in app: XCUIApplication) {
+        for path in paths {
             play(path: path, in: app)
         }
     }

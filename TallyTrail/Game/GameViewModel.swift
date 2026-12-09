@@ -15,6 +15,11 @@ final class GameViewModel: ObservableObject {
     @Published private(set) var rejectionCount = 0
     /// A correct path to outline on the board, after a hint or in the tutorial.
     @Published private(set) var hintPath: [Position] = []
+    /// Decided once when the board opens, so the banner never appears or
+    /// disappears half-way through a board.
+    let showsBanner: Bool
+    /// An interstitial follows when the player leaves the result screen.
+    private(set) var interstitialDue = false
 
     private unowned let app: AppModel
     private var activeSince: Date?
@@ -26,6 +31,7 @@ final class GameViewModel: ObservableObject {
     init(puzzle: PuzzleID, app: AppModel) {
         self.puzzle = puzzle
         self.app = app
+        showsBanner = app.showsBanner(on: puzzle)
         if let saved = app.progress.saved[puzzle.key], !saved.isSolved {
             session = saved
         } else {
@@ -224,6 +230,15 @@ final class GameViewModel: ObservableObject {
         guard !isTutorial else { return }
         let result = BoardResult(stars: session.stars ?? 1, seconds: session.elapsedSeconds)
         let solved = self.puzzle
-        app.update { $0.recordSolved(solved, result: result) }
+        var newlySolved = false
+        app.update { newlySolved = $0.recordSolved(solved, result: result) }
+        interstitialDue = app.interstitialDue(after: solved, newlySolved: newlySolved)
+    }
+
+    /// Hands out the pending interstitial once, so a double tap on the
+    /// result screen cannot show two.
+    func takeInterstitialDue() -> Bool {
+        defer { interstitialDue = false }
+        return interstitialDue
     }
 }

@@ -21,6 +21,19 @@ public struct GameConfig: Sendable {
     /// Most recent past days that open without a rewarded video (1 = yesterday).
     public var freeArchiveDays = 1
 
+    // MARK: Advertising
+
+    /// False hides the banner under the board everywhere.
+    public var showsBanner = true
+    /// Boards a new player solves before the first banner or interstitial.
+    public var adFreeBoardsAfterInstall = 3
+    /// An interstitial follows every this many solved practice boards.
+    public var practiceBoardsPerInterstitial = 2
+    /// Shortest time between two interstitials after practice boards.
+    public var minSecondsBetweenInterstitials: Double = 90
+    /// Interstitials per calendar day after a completed daily set.
+    public var dailyInterstitialsPerDay = 1
+
     public static let standard = GameConfig()
 
     public init() {}

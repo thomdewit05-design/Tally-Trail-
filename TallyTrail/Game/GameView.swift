@@ -10,6 +10,16 @@ struct GameView: View {
     let onClose: () -> Void
 
     var body: some View {
+        VStack(spacing: 0) {
+            board
+            if model.showsBanner {
+                // A fixed strip under the buttons: never over the board.
+                BannerStrip(ads: app.ads)
+            }
+        }
+    }
+
+    private var board: some View {
         VStack(spacing: 20) {
             header
 

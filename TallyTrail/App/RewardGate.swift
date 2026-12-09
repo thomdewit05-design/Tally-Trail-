@@ -1,7 +1,7 @@
 import Foundation
 
 /// The things a player can earn by choosing to watch a rewarded video.
-enum RewardKind {
+enum RewardKind: String {
     case hint
     case undos
     case streakRescue
@@ -15,10 +15,33 @@ protocol RewardGate {
     func request(_ kind: RewardKind, completion: @escaping (Bool) -> Void)
 }
 
-/// Stand-in until the advertising phase: grants every reward at once.
-/// Phase 4 replaces it with a gate that plays a rewarded video first.
-struct InstantRewardGate: RewardGate {
+/// Plays a rewarded video and grants the reward only when it was watched to
+/// the end. When no video is available the player gets a short message and
+/// no reward; the game carries on either way.
+@MainActor
+final class AdRewardGate: RewardGate {
+    private let ads: AdService
+    private let onTap: (RewardKind) -> Void
+    private let onUnavailable: () -> Void
+
+    init(ads: AdService, onTap: @escaping (RewardKind) -> Void, onUnavailable: @escaping () -> Void) {
+        self.ads = ads
+        self.onTap = onTap
+        self.onUnavailable = onUnavailable
+    }
+
     func request(_ kind: RewardKind, completion: @escaping (Bool) -> Void) {
-        completion(true)
+        onTap(kind)
+        ads.showRewarded { [onUnavailable] outcome in
+            switch outcome {
+            case .rewarded:
+                completion(true)
+            case .dismissed:
+                completion(false)
+            case .unavailable:
+                onUnavailable()
+                completion(false)
+            }
+        }
     }
 }

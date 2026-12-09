@@ -42,12 +42,16 @@ public struct PlayerProgress: Codable, Equatable, Sendable {
     public var boardsSolved = 0
     /// Boards the player left half-way, by `PuzzleID.key`.
     public var saved: [String: GameSession] = [:]
+    /// What the advertising rules need to remember.
+    public var ads = AdState()
+    /// Local counts of boards, ad impressions and reward taps.
+    public var metrics = AdMetrics()
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case daily, rescuedDays, unlockedArchiveDays, practiceLevelsCompleted
-        case tutorialCompleted, hintsUsedByDay, boardsSolved, saved
+        case tutorialCompleted, hintsUsedByDay, boardsSolved, saved, ads, metrics
     }
 
     /// Missing fields fall back to their defaults, so files written by an
@@ -62,6 +66,8 @@ public struct PlayerProgress: Codable, Equatable, Sendable {
         hintsUsedByDay = try values.decodeIfPresent([Int: Int].self, forKey: .hintsUsedByDay) ?? [:]
         boardsSolved = try values.decodeIfPresent(Int.self, forKey: .boardsSolved) ?? 0
         saved = try values.decodeIfPresent([String: GameSession].self, forKey: .saved) ?? [:]
+        ads = try values.decodeIfPresent(AdState.self, forKey: .ads) ?? AdState()
+        metrics = try values.decodeIfPresent(AdMetrics.self, forKey: .metrics) ?? AdMetrics()
     }
 
     // MARK: Results
@@ -86,21 +92,29 @@ public struct PlayerProgress: Codable, Equatable, Sendable {
     }
 
     /// Stores the outcome of a solved board. A daily board keeps its first
-    /// result, so replaying it cannot polish a shared score.
-    public mutating func recordSolved(_ puzzle: PuzzleID, result: BoardResult) {
+    /// result, so replaying it cannot polish a shared score. Returns false
+    /// for such a replay and for tutorial boards.
+    @discardableResult
+    public mutating func recordSolved(_ puzzle: PuzzleID, result: BoardResult) -> Bool {
         saved[puzzle.key] = nil
         switch puzzle {
         case .daily(let day, let difficulty):
-            guard self.result(day: day, difficulty: difficulty) == nil else { return }
+            metrics.boardsPlayed += 1
+            guard self.result(day: day, difficulty: difficulty) == nil else { return false }
             daily[day.index, default: [:]][difficulty.rawValue] = result
             boardsSolved += 1
+            return true
         case .practice(let level):
+            metrics.boardsPlayed += 1
             practiceLevelsCompleted = max(practiceLevelsCompleted, level)
             boardsSolved += 1
+            ads.practiceBoardsSinceInterstitial += 1
+            return true
         case .tutorial(let index):
             if index >= TutorialBoards.all.count - 1 {
                 tutorialCompleted = true
             }
+            return false
         }
     }
 

@@ -10,15 +10,33 @@ final class AppModel: ObservableObject {
     /// The board shown full screen, or nil when the player is in the menus.
     @Published var activePuzzle: PuzzleID?
 
+    /// A short message shown on top of the current screen, then cleared.
+    @Published var notice: Notice?
+
+    enum Notice: Equatable {
+        case noVideo
+    }
+
     let config: GameConfig
-    let rewards: RewardGate
+    let ads: AdService
+    private(set) lazy var rewards: RewardGate = AdRewardGate(
+        ads: ads,
+        onTap: { [weak self] kind in
+            guard let self else { return }
+            let today = self.today
+            self.update { $0.metrics.noteRewardedTap(kind.rawValue, on: today) }
+        },
+        onUnavailable: { [weak self] in
+            self?.notice = .noVideo
+        }
+    )
 
     private let file: ProgressFile
     private let fixedDay: PuzzleDay?
 
-    init(options: LaunchOptions = .current, config: GameConfig = .standard, rewards: RewardGate? = nil) {
+    init(options: LaunchOptions = .current, config: GameConfig = .standard, ads: AdService? = nil) {
         self.config = config
-        self.rewards = rewards ?? InstantRewardGate()
+        self.ads = ads ?? options.stubAds.map { StubAdService(mode: $0) } ?? AdMobAdService()
         file = ProgressFile()
         fixedDay = options.fixedDay
         if options.resetProgress {
@@ -28,8 +46,18 @@ final class AppModel: ObservableObject {
         if options.skipTutorial {
             loaded.tutorialCompleted = true
         }
+        if let boards = options.boardsSolved {
+            loaded.boardsSolved = max(loaded.boardsSolved, boards)
+        }
+        loaded.metrics.noteSession()
         progress = loaded
         today = options.fixedDay ?? Self.currentDay(config: config)
+        file.save(loaded)
+        self.ads.onImpression = { [weak self] format in
+            guard let self else { return }
+            let today = self.today
+            self.update { $0.metrics.noteImpression(format, on: today) }
+        }
     }
 
     // MARK: Calendar
@@ -87,7 +115,49 @@ final class AppModel: ObservableObject {
     // MARK: Boards
 
     func makeGame(_ puzzle: PuzzleID) -> GameViewModel {
-        GameViewModel(puzzle: puzzle, app: self)
+        if !progress.ads.adsRemoved, progress.tutorialCompleted,
+           progress.boardsSolved >= config.adFreeBoardsAfterInstall {
+            // The board about to be played may be followed by an interstitial.
+            ads.prepareInterstitial()
+        }
+        return GameViewModel(puzzle: puzzle, app: self)
+    }
+
+    // MARK: Advertising
+
+    /// Consent and ad loading start once the tutorial is behind the player,
+    /// so the first minutes of the game stay free of questions.
+    func startAdsIfReady() {
+        if progress.tutorialCompleted {
+            ads.start()
+        }
+    }
+
+    func showsBanner(on puzzle: PuzzleID) -> Bool {
+        AdPolicy.showsBanner(on: puzzle, progress: progress, config: config)
+    }
+
+    func interstitialDue(after puzzle: PuzzleID, newlySolved: Bool) -> Bool {
+        AdPolicy.interstitialDue(
+            after: puzzle, newlySolved: newlySolved, progress: progress,
+            today: today, now: Date().timeIntervalSince1970, config: config
+        )
+    }
+
+    /// Called when the player leaves a result screen. Shows the interstitial
+    /// that was due, if one is ready, and then carries on in any case.
+    func leaveResult(of puzzle: PuzzleID, interstitialDue: Bool, then proceed: @escaping () -> Void) {
+        guard interstitialDue else {
+            proceed()
+            return
+        }
+        ads.showInterstitial { [weak self] shown in
+            if shown, let self {
+                let today = self.today
+                self.update { $0.noteInterstitialShown(after: puzzle, today: today, now: Date().timeIntervalSince1970) }
+            }
+            proceed()
+        }
     }
 
     /// Where the "next" button on the win screen leads, if anywhere.

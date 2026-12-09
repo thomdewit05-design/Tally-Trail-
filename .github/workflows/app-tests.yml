@@ -8,6 +8,7 @@ on:
       - "TallyTrailUITests/**"
       - "TallyTrail.xcodeproj/**"
       - "TallyTrailCore/Sources/**"
+      - "Config/**"
       - ".github/workflows/app-tests.yml"
 
 concurrency:
@@ -17,7 +18,7 @@ concurrency:
 jobs:
   ui-tests:
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Build and run UI tests in the simulator
@@ -38,6 +39,10 @@ jobs:
             exit 1
           fi
           grep -E "Test Case|Executed" "$RUNNER_TEMP/build.log" | tail -20
+          grep "TT-ATT" "$RUNNER_TEMP/build.log" | sort -u || true
+          echo "Banner sizes the ad SDK offers:"
+          grep -rhoE "NS_SWIFT_NAME\([a-zA-Z]*[bB]anner[a-zA-Z]*\([a-z:]*\)\)" ~/Library/Developer/Xcode/DerivedData/*/SourcePackages 2>/dev/null | sort -u | head -20 || true
+          grep -o "GoogleMobileAds[^ ]*@[0-9.]*\|GoogleUserMessagingPlatform[^ ]*@[0-9.]*" "$RUNNER_TEMP/build.log" | sort -u | head || true
           echo "Warnings:"
           grep "warning:" "$RUNNER_TEMP/build.log" | sort -u | head -40 || true
       - uses: actions/upload-artifact@v4

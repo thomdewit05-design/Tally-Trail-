@@ -8,6 +8,7 @@ struct HomeView: View {
     enum Destination: Hashable {
         case archive
         case stats
+        case settings
         case day(PuzzleDay)
     }
 
@@ -74,12 +75,23 @@ struct HomeView: View {
                 }
                 .padding(20)
             }
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    NavigationLink(value: Destination.settings) {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel(Text("Settings"))
+                    .accessibilityIdentifier("settings")
+                }
+            }
             .navigationDestination(for: Destination.self) { destination in
                 switch destination {
                 case .archive:
                     ArchiveView(path: $path)
                 case .stats:
                     StatsView()
+                case .settings:
+                    SettingsView()
                 case .day(let day):
                     DayDetailView(day: day)
                 }

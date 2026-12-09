@@ -81,6 +81,16 @@
         }
       }
     },
+    "Change privacy choices" : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacykeuzes wijzigen"
+          }
+        }
+      }
+    },
     "Close" : {
       "localizations" : {
         "nl" : {
@@ -221,6 +231,16 @@
         }
       }
     },
+    "No video available right now. Try again later." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu geen video beschikbaar. Probeer het later opnieuw."
+          }
+        }
+      }
+    },
     "Not played" : {
       "localizations" : {
         "nl" : {
@@ -267,6 +287,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geselecteerd"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instellingen"
           }
         }
       }
@@ -377,6 +407,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ongedaan maken"
+          }
+        }
+      }
+    },
+    "Version" : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versie"
           }
         }
       }

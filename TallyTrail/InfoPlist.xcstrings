@@ -1,0 +1,24 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSUserTrackingUsageDescription": {
+      "comment": "Shown by iOS in the tracking permission question.",
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Your choice decides whether the ads in this free game can be tailored to you."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met je keuze bepaal je of de advertenties in dit gratis spel op jou worden afgestemd."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

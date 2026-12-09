@@ -9,10 +9,13 @@ struct RootView: View {
         Group {
             if app.progress.tutorialCompleted {
                 HomeView()
+                    .noticeToast(app: app)
                     .fullScreenCover(item: $app.activePuzzle) { puzzle in
                         GameHost(puzzle: puzzle, app: app)
                             .environmentObject(app)
+                            .noticeToast(app: app)
                     }
+                    .onAppear { app.startAdsIfReady() }
             } else {
                 TutorialView(app: app)
             }
@@ -43,11 +46,17 @@ struct GameHost: View {
             model: model,
             next: app.puzzle(after: model.puzzle),
             onNext: { puzzle in
-                model.setActive(false)
-                model = app.makeGame(puzzle)
-                model.setActive(scenePhase == .active)
+                app.leaveResult(of: model.puzzle, interstitialDue: model.takeInterstitialDue()) {
+                    model.setActive(false)
+                    model = app.makeGame(puzzle)
+                    model.setActive(scenePhase == .active)
+                }
             },
-            onClose: { app.activePuzzle = nil }
+            onClose: {
+                app.leaveResult(of: model.puzzle, interstitialDue: model.takeInterstitialDue()) {
+                    app.activePuzzle = nil
+                }
+            }
         )
         .id(model.puzzle.key)
         .onAppear { model.setActive(scenePhase == .active) }
