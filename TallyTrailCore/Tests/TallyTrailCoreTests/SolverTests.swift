@@ -46,7 +46,9 @@ final class SolverTests: XCTestCase {
         let board = Board(rows: 1, columns: 4, digits: [1, 2, 1, 2],
                           solution: [[p(0, 0), p(0, 1)], [p(0, 2), p(0, 3)]])
         var solver = Solver(board: board)
-        XCTAssertEqual(solver.openingStats(targets: board.targets), Solver.OpeningStats(moves: 3, good: 2))
+        let stats = solver.openingStats(targets: board.targets)
+        XCTAssertEqual(stats?.moves, 3)
+        XCTAssertEqual(stats?.good, 2)
     }
 
     func testGeneratedBoardsAreSolvableFromAnyStoredPrefix() {
