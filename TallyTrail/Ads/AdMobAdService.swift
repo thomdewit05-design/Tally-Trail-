@@ -7,7 +7,7 @@ import UserMessagingPlatform
 /// The only file that knows the Google Mobile Ads and UMP SDKs.
 @MainActor
 final class AdMobAdService: NSObject, AdService {
-    var onImpression: ((AdFormat) -> Void)?
+    var onImpression: ((TallyTrailCore.AdFormat) -> Void)?
 
     private let ids: AdUnitIDs
     private var startRequested = false
