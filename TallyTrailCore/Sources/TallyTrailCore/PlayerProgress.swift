@@ -29,7 +29,7 @@ public struct Stats: Equatable, Sendable {
 
 /// Everything the game remembers on the device. All rules about streaks,
 /// archive access and free hints are answered here, without UI or clock.
-public struct Progress: Codable, Equatable, Sendable {
+public struct PlayerProgress: Codable, Equatable, Sendable {
     /// Day index -> `Difficulty.rawValue` -> first result on that board.
     public var daily: [Int: [Int: BoardResult]] = [:]
     /// Missed days that were repaired with a rewarded video.
@@ -203,7 +203,7 @@ public struct Progress: Codable, Equatable, Sendable {
 /// The result text behind the share button: no spoilers, no words to
 /// translate.
 public enum ShareText {
-    public static func make(day: PuzzleDay, progress: Progress, streak: Int, title: String = "Tally Trail") -> String {
+    public static func make(day: PuzzleDay, progress: PlayerProgress, streak: Int, title: String = "Tally Trail") -> String {
         var lines = ["\(title) #\(day.number)"]
         for difficulty in Difficulty.allCases {
             let size = difficulty.spec.size

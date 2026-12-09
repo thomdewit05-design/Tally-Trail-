@@ -5,7 +5,7 @@ final class ProgressTests: XCTestCase {
     private let today = PuzzleDay(year: 2026, month: 12, day: 9)
     private let good = BoardResult(stars: 3, seconds: 42)
 
-    private func solveEasy(_ progress: inout Progress, daysAgo: Int) {
+    private func solveEasy(_ progress: inout PlayerProgress, daysAgo: Int) {
         progress.recordSolved(.daily(day: today.adding(-daysAgo), difficulty: .easy), result: good)
     }
 
@@ -75,7 +75,7 @@ final class ProgressTests: XCTestCase {
     // MARK: Streak
 
     func testStreakCountsDaysInARow() {
-        var progress = Progress()
+        var progress = PlayerProgress()
         XCTAssertEqual(progress.streak(today: today), 0)
         solveEasy(&progress, daysAgo: 2)
         solveEasy(&progress, daysAgo: 1)
@@ -87,13 +87,13 @@ final class ProgressTests: XCTestCase {
     }
 
     func testOnlyTheEasyBoardCountsForTheStreak() {
-        var progress = Progress()
+        var progress = PlayerProgress()
         progress.recordSolved(.daily(day: today, difficulty: .hard), result: good)
         XCTAssertEqual(progress.streak(today: today), 0)
     }
 
     func testOneMissedDayCanBeRescuedOnce() {
-        var progress = Progress()
+        var progress = PlayerProgress()
         solveEasy(&progress, daysAgo: 3)
         solveEasy(&progress, daysAgo: 2)
         XCTAssertFalse(progress.canRescueStreak(today: today.adding(-1)), "nothing missed yet")
@@ -105,7 +105,7 @@ final class ProgressTests: XCTestCase {
     }
 
     func testTwoMissedDaysCannotBeRescued() {
-        var progress = Progress()
+        var progress = PlayerProgress()
         solveEasy(&progress, daysAgo: 3)
         XCTAssertFalse(progress.canRescueStreak(today: today))
         progress.rescueStreak(today: today)
@@ -113,7 +113,7 @@ final class ProgressTests: XCTestCase {
     }
 
     func testLongestStreakIncludesRescuedDays() {
-        var progress = Progress()
+        var progress = PlayerProgress()
         for daysAgo in [10, 9, 8, 5, 4, 2] {
             solveEasy(&progress, daysAgo: daysAgo)
         }
@@ -125,7 +125,7 @@ final class ProgressTests: XCTestCase {
     // MARK: Results
 
     func testDailyResultKeepsTheFirstOutcome() {
-        var progress = Progress()
+        var progress = PlayerProgress()
         let puzzle = PuzzleID.daily(day: today, difficulty: .medium)
         progress.recordSolved(puzzle, result: BoardResult(stars: 1, seconds: 90))
         progress.recordSolved(puzzle, result: good)
@@ -134,7 +134,7 @@ final class ProgressTests: XCTestCase {
     }
 
     func testNextDailyBoardSkipsSolvedOnes() {
-        var progress = Progress()
+        var progress = PlayerProgress()
         XCTAssertEqual(progress.nextDailyBoard(day: today, after: .easy), .medium)
         progress.recordSolved(.daily(day: today, difficulty: .medium), result: good)
         XCTAssertEqual(progress.nextDailyBoard(day: today, after: .easy), .hard)
@@ -143,7 +143,7 @@ final class ProgressTests: XCTestCase {
     }
 
     func testPracticeAndTutorialProgress() {
-        var progress = Progress()
+        var progress = PlayerProgress()
         progress.recordSolved(.practice(level: 1), result: good)
         progress.recordSolved(.practice(level: 2), result: good)
         progress.recordSolved(.practice(level: 1), result: good)
@@ -155,7 +155,7 @@ final class ProgressTests: XCTestCase {
     }
 
     func testSolvingRemovesTheSavedGame() {
-        var progress = Progress()
+        var progress = PlayerProgress()
         let puzzle = PuzzleID.practice(level: 3)
         progress.saved[puzzle.key] = GameSession(board: puzzle.makeBoard())
         progress.recordSolved(puzzle, result: good)
@@ -165,7 +165,7 @@ final class ProgressTests: XCTestCase {
     // MARK: Archive and hints
 
     func testArchiveAccess() {
-        var progress = Progress()
+        var progress = PlayerProgress()
         XCTAssertEqual(progress.archiveAccess(for: today, today: today), .unavailable)
         XCTAssertEqual(progress.archiveAccess(for: today.adding(-1), today: today), .open)
         XCTAssertEqual(progress.archiveAccess(for: today.adding(-2), today: today), .locked)
@@ -178,7 +178,7 @@ final class ProgressTests: XCTestCase {
     }
 
     func testOneFreeHintPerDay() {
-        var progress = Progress()
+        var progress = PlayerProgress()
         XCTAssertEqual(progress.freeHintsLeft(today: today), 1)
         progress.useFreeHint(today: today)
         XCTAssertEqual(progress.freeHintsLeft(today: today), 0)
@@ -190,7 +190,7 @@ final class ProgressTests: XCTestCase {
     // MARK: Statistics, sharing, storage
 
     func testStats() {
-        var progress = Progress()
+        var progress = PlayerProgress()
         progress.recordSolved(.daily(day: today, difficulty: .easy), result: BoardResult(stars: 3, seconds: 50))
         progress.recordSolved(.daily(day: today, difficulty: .medium), result: BoardResult(stars: 1, seconds: 120))
         progress.recordSolved(.daily(day: today.adding(-1), difficulty: .easy), result: BoardResult(stars: 2, seconds: 30))
@@ -207,7 +207,7 @@ final class ProgressTests: XCTestCase {
     }
 
     func testShareTextHasNoSpoilers() {
-        var progress = Progress()
+        var progress = PlayerProgress()
         progress.recordSolved(.daily(day: today, difficulty: .easy), result: good)
         progress.recordSolved(.daily(day: today, difficulty: .medium), result: BoardResult(stars: 1, seconds: 9))
         let text = ShareText.make(day: today, progress: progress, streak: 12)
@@ -216,7 +216,7 @@ final class ProgressTests: XCTestCase {
     }
 
     func testProgressSurvivesEncoding() throws {
-        var progress = Progress()
+        var progress = PlayerProgress()
         solveEasy(&progress, daysAgo: 1)
         progress.rescuedDays.insert(5)
         progress.unlockArchiveDay(today.adding(-4))
@@ -225,12 +225,12 @@ final class ProgressTests: XCTestCase {
         session.submit(session.board.solution[0])
         progress.saved["practice-2"] = session
         let data = try JSONEncoder().encode(progress)
-        XCTAssertEqual(try JSONDecoder().decode(Progress.self, from: data), progress)
+        XCTAssertEqual(try JSONDecoder().decode(PlayerProgress.self, from: data), progress)
     }
 
     func testOlderFilesWithMissingFieldsStillLoad() throws {
         let data = Data(#"{"practiceLevelsCompleted": 4}"#.utf8)
-        let progress = try JSONDecoder().decode(Progress.self, from: data)
+        let progress = try JSONDecoder().decode(PlayerProgress.self, from: data)
         XCTAssertEqual(progress.practiceLevelsCompleted, 4)
         XCTAssertFalse(progress.tutorialCompleted)
         XCTAssertTrue(progress.daily.isEmpty)

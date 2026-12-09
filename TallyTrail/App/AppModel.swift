@@ -5,7 +5,7 @@ import TallyTrailCore
 /// open. Views read it from the environment.
 @MainActor
 final class AppModel: ObservableObject {
-    @Published private(set) var progress: Progress
+    @Published private(set) var progress: PlayerProgress
     @Published private(set) var today: PuzzleDay
     /// The board shown full screen, or nil when the player is in the menus.
     @Published var activePuzzle: PuzzleID?
@@ -58,9 +58,9 @@ final class AppModel: ObservableObject {
         return calendar.date(from: DateComponents(year: parts.year, month: parts.month, day: parts.day, hour: 12)) ?? Date()
     }
 
-    // MARK: Progress
+    // MARK: PlayerProgress
 
-    func update(_ change: (inout Progress) -> Void) {
+    func update(_ change: (inout PlayerProgress) -> Void) {
         var copy = progress
         change(&copy)
         guard copy != progress else { return }

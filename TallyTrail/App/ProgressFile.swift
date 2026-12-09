@@ -13,15 +13,15 @@ struct ProgressFile {
     }
 
     /// An unreadable or missing file gives a fresh start rather than a crash.
-    func load() -> Progress {
+    func load() -> PlayerProgress {
         guard let data = try? Data(contentsOf: url),
-              let progress = try? JSONDecoder().decode(Progress.self, from: data) else {
-            return Progress()
+              let progress = try? JSONDecoder().decode(PlayerProgress.self, from: data) else {
+            return PlayerProgress()
         }
         return progress
     }
 
-    func save(_ progress: Progress) {
+    func save(_ progress: PlayerProgress) {
         guard let data = try? JSONEncoder().encode(progress) else { return }
         try? data.write(to: url, options: .atomic)
     }
