@@ -366,13 +366,35 @@ final class PlayBoardUITests: XCTestCase {
     func testRealAdSDKStartsAndTheGameStaysPlayable() {
         let app = launch(day: baseDay, reset: true, ads: nil, boardsSolved: 3)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let alert = springboard.alerts.firstMatch
-        let asked = alert.waitForExistence(timeout: 20)
-        print("TT-ATT tracking question shown: \(asked)")
-        if asked {
-            saveScreenshot(named: "tracking-question")
-            let decline = alert.buttons["Ask App Not to Track"]
-            (decline.exists ? decline : alert.buttons.firstMatch).tap()
+        XCTAssertTrue(element("home-streak", in: app).waitForExistence(timeout: 10))
+        // Apple's tracking question comes up some seconds after launch, once
+        // the consent request has returned. Answer it wherever it shows.
+        let practice = element("practice", in: app)
+        var asked = false
+        let deadline = Date().addingTimeInterval(40)
+        while Date() < deadline {
+            let candidates = [
+                springboard.buttons["Ask App Not to Track"],
+                app.buttons["Ask App Not to Track"],
+                springboard.alerts.buttons.firstMatch,
+                app.alerts.buttons.firstMatch
+            ]
+            if let button = candidates.first(where: { $0.exists }) {
+                saveScreenshot(named: "tracking-question")
+                button.tap()
+                asked = true
+                break
+            }
+            if asked == false, practice.exists, practice.isHittable, Date() > deadline.addingTimeInterval(-15) {
+                break
+            }
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+        print("TT-ATT tracking question answered: \(asked)")
+        if !practice.isHittable {
+            saveScreenshot(named: "real-sdk-blocked")
+            print("TT-DEBUG app: \(app.debugDescription.suffix(3000))")
+            print("TT-DEBUG springboard alerts: \(springboard.alerts.count), buttons: \(springboard.buttons.allElementsBoundByIndex.prefix(12).map(\.label))")
         }
         XCTAssertTrue(element("home-streak", in: app).waitForExistence(timeout: 10))
         element("practice", in: app).tap()
