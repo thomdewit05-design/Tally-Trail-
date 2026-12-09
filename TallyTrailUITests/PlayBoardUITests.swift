@@ -67,6 +67,50 @@ final class PlayBoardUITests: XCTestCase {
         XCTAssertTrue(undo.isEnabled)
     }
 
+    /// Plays a move that makes the board unsolvable and expects the warning,
+    /// then starts over and expects it to go away.
+    @MainActor
+    func testDeadEndShowsWarningUntilStartOver() throws {
+        let board = BoardGenerator.generate(seed: seed, difficulty: .easy)
+        guard let trap = Self.trapMove(on: board) else {
+            throw XCTSkip("this board has no dead-end opening of two tiles")
+        }
+        let app = XCUIApplication()
+        app.launchArguments += ["-uitestSeed", String(seed)]
+        app.launch()
+        app.buttons["start-0"].tap()
+
+        let warning = app.descendants(matching: .any)["stuck-message"]
+        XCTAssertFalse(warning.exists)
+        for position in trap {
+            tile(position, in: app).tap()
+        }
+        tile(trap[trap.count - 1], in: app).tap()
+        XCTAssertTrue(warning.waitForExistence(timeout: 3))
+        saveScreenshot(named: "dead-end")
+
+        app.buttons["restart"].tap()
+        XCTAssertFalse(warning.waitForExistence(timeout: 1))
+        XCTAssertFalse(app.buttons["restart"].isEnabled)
+    }
+
+    /// A pair of neighbouring tiles that matches a target but strands the rest.
+    private static func trapMove(on board: Board) -> [Position]? {
+        for start in board.allPositions {
+            let neighbours = [
+                Position(row: start.row, column: start.column + 1),
+                Position(row: start.row + 1, column: start.column)
+            ]
+            for next in neighbours where board.contains(next) {
+                var session = GameSession(board: board)
+                if case .cleared = session.submit([start, next]), session.isStuck() {
+                    return [start, next]
+                }
+            }
+        }
+        return nil
+    }
+
     @MainActor
     private func tile(_ position: Position, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any)["tile-\(position.row)-\(position.column)"]

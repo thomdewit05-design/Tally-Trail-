@@ -1,5 +1,5 @@
 import XCTest
-@testable import TallyTrailCore
+import TallyTrailCore
 
 final class GameSessionTests: XCTestCase {
     private func p(_ row: Int, _ column: Int) -> Position {
@@ -153,7 +153,7 @@ final class GameSessionTests: XCTestCase {
         XCTAssertEqual(session.hintsUsed, 0)
     }
 
-    func testHintAsksForUndoAfterLeavingTheSolution() {
+    func testHintFindsAPathAfterLeavingTheStoredSolution() {
         // 1 2 / 2 1: solution is the two rows (3 and 3); the columns also sum to 3.
         let square = Board(
             rows: 2,
@@ -163,7 +163,83 @@ final class GameSessionTests: XCTestCase {
         )
         var session = GameSession(board: square)
         session.submit([p(0, 0), p(1, 0)])
-        XCTAssertEqual(session.useHint(), .undoNeeded)
+        XCTAssertFalse(session.isStuck())
+        guard case .path(let path)? = session.useHint() else {
+            return XCTFail("expected a path")
+        }
+        XCTAssertEqual(Set(path), [p(0, 1), p(1, 1)])
+        XCTAssertEqual(session.submit(path), .cleared(targetIndex: 1))
+        XCTAssertTrue(session.isSolved)
+    }
+
+    // MARK: Dead ends
+
+    /// 1 2 1 2 with targets 3 and 3. Taking the middle pair strands both ends.
+    private var strip: Board {
+        Board(
+            rows: 1,
+            columns: 4,
+            digits: [1, 2, 1, 2],
+            solution: [[p(0, 0), p(0, 1)], [p(0, 2), p(0, 3)]]
+        )
+    }
+
+    func testDeadEndIsDetected() {
+        var session = GameSession(board: strip)
+        XCTAssertFalse(session.isStuck())
+        XCTAssertEqual(session.submit([p(0, 1), p(0, 2)]), .cleared(targetIndex: 0))
+        XCTAssertTrue(session.isStuck())
+        XCTAssertEqual(session.solvability(), .unsolvable)
+        XCTAssertEqual(session.peekHint(), .undoNeeded)
+    }
+
+    func testUndoLeavesTheDeadEnd() {
+        var session = GameSession(board: strip)
+        session.submit([p(0, 1), p(0, 2)])
+        session.undo()
+        XCTAssertFalse(session.isStuck())
+    }
+
+    func testRestartPutsEverythingBackAndCostsAStar() {
+        var session = GameSession(board: strip)
+        session.submit([p(0, 1), p(0, 2)])
+        session.restart()
+        XCTAssertTrue(session.moves.isEmpty)
+        XCTAssertEqual(session.restarts, 1)
+        XCTAssertEqual(session.undosRemaining, 3)
+        session.submit([p(0, 0), p(0, 1)])
+        session.submit([p(0, 2), p(0, 3)])
+        XCTAssertEqual(session.stars, 2)
+    }
+
+    func testRestartOnAFreshBoardIsNotCounted() {
+        var session = GameSession(board: strip)
+        session.restart()
+        XCTAssertEqual(session.restarts, 0)
+    }
+
+    func testSolvedBoardIsNotStuck() {
+        var session = GameSession(board: strip)
+        session.submit([p(0, 0), p(0, 1)])
+        session.submit([p(0, 2), p(0, 3)])
+        XCTAssertFalse(session.isStuck())
+    }
+
+    func testTinyBudgetGivesUnknownInsteadOfAWrongAnswer() {
+        var session = GameSession(board: BoardGenerator.generate(seed: 3, difficulty: .hard))
+        // Leave the stored solution so the solver has to search.
+        let board = session.board
+        let pair = board.allPositions.lazy.compactMap { start -> [Position]? in
+            let right = Position(row: start.row, column: start.column + 1)
+            guard board.contains(right) else { return nil }
+            let sum = board.digit(at: start) + board.digit(at: right)
+            let isSolutionPath = board.solution.contains { Set($0) == [start, right] }
+            return board.targets.contains(sum) && !isSolutionPath ? [start, right] : nil
+        }.first
+        guard let pair else { return }
+        session.submit(pair)
+        XCTAssertEqual(session.solvability(budget: 1), .unknown)
+        XCTAssertFalse(session.isStuck(budget: 1))
     }
 
     func testNoHintOnASolvedBoard() {

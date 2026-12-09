@@ -20,35 +20,48 @@ struct GameView: View {
 
             TargetsRow(model: model)
 
-            RunningSumView(sum: model.runningSum, matches: model.matchingTargetIndex != nil)
+            RunningSumView(
+                sum: model.runningSum ?? model.rejectedSum,
+                mark: model.runningSum == nil && model.rejectedSum != nil
+                    ? .rejected
+                    : (model.matchingTargetIndex != nil ? .match : .plain)
+            )
+            .modifier(Shake(animatableData: CGFloat(model.rejectionCount)))
 
             BoardView(model: model)
 
-            Button {
-                model.undo()
-            } label: {
+            if model.isStuck {
                 Label {
-                    Text("Undo")
+                    Text("This can't be solved from here. Undo or start over.")
                 } icon: {
-                    Image(systemName: "arrow.uturn.backward")
+                    Image(systemName: "exclamationmark.triangle")
                 }
-                .font(.headline)
-                .frame(minHeight: 44)
-                .padding(.horizontal, 12)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.leading)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("stuck-message")
+                .transition(.opacity)
             }
-            .buttonStyle(.bordered)
-            .overlay(alignment: .topTrailing) {
-                Text(verbatim: String(model.session.undosRemaining))
-                    .font(.caption.weight(.bold).monospacedDigit())
-                    .padding(6)
-                    .background(Color(.systemBackground), in: Circle())
-                    .overlay(Circle().strokeBorder(Color.secondary, lineWidth: 1))
-                    .offset(x: 10, y: -10)
-                    .accessibilityHidden(true)
+
+            HStack(spacing: 24) {
+                undoButton
+                Button {
+                    model.restart()
+                } label: {
+                    Label {
+                        Text("Start over")
+                    } icon: {
+                        Image(systemName: "arrow.counterclockwise")
+                    }
+                    .font(.headline)
+                    .frame(minHeight: 44)
+                    .padding(.horizontal, 12)
+                }
+                .buttonStyle(.bordered)
+                .disabled(!model.canRestart)
+                .accessibilityIdentifier("restart")
             }
-            .disabled(!model.session.canUndo)
-            .accessibilityValue(String(localized: "\(model.session.undosRemaining) left"))
-            .accessibilityIdentifier("undo")
 
             Spacer(minLength: 0)
         }
@@ -60,6 +73,36 @@ struct GameView: View {
                     .transition(.opacity.combined(with: .scale(scale: 0.9)))
             }
         }
+    }
+}
+
+extension GameView {
+    private var undoButton: some View {
+        Button {
+            model.undo()
+        } label: {
+            Label {
+                Text("Undo")
+            } icon: {
+                Image(systemName: "arrow.uturn.backward")
+            }
+            .font(.headline)
+            .frame(minHeight: 44)
+            .padding(.horizontal, 12)
+        }
+        .buttonStyle(.bordered)
+        .overlay(alignment: .topTrailing) {
+            Text(verbatim: String(model.session.undosRemaining))
+                .font(.caption.weight(.bold).monospacedDigit())
+                .padding(6)
+                .background(Color(.systemBackground), in: Circle())
+                .overlay(Circle().strokeBorder(Color.secondary, lineWidth: 1))
+                .offset(x: 10, y: -10)
+                .accessibilityHidden(true)
+        }
+        .disabled(!model.session.canUndo)
+        .accessibilityValue(String(localized: "\(model.session.undosRemaining) left"))
+        .accessibilityIdentifier("undo")
     }
 }
 
@@ -94,23 +137,56 @@ struct TargetsRow: View {
 }
 
 struct RunningSumView: View {
+    enum Mark {
+        case plain
+        /// The path being built adds up to an open target.
+        case match
+        /// The last path matched no target.
+        case rejected
+    }
+
     let sum: Int?
-    let matches: Bool
+    let mark: Mark
 
     var body: some View {
         HStack(spacing: 8) {
             Text(verbatim: sum.map(String.init) ?? " ")
                 .font(.system(size: 40, weight: .bold, design: .rounded).monospacedDigit())
-            if matches {
+                .foregroundStyle(mark == .rejected ? Color.secondary : Color.primary)
+            switch mark {
+            case .plain:
+                EmptyView()
+            case .match:
                 Image(systemName: "checkmark.circle.fill")
                     .font(.title2)
                     .foregroundStyle(Color.accentColor)
+                    .accessibilityHidden(true)
+            case .rejected:
+                Image(systemName: "xmark.circle")
+                    .font(.title2)
+                    .foregroundStyle(Color.secondary)
                     .accessibilityHidden(true)
             }
         }
         .frame(height: 48)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(sum.map { String(localized: "Sum \($0)") } ?? "")
+        .accessibilityLabel(label)
         .accessibilityIdentifier("running-sum")
+    }
+
+    private var label: String {
+        guard let sum else { return "" }
+        return mark == .rejected
+            ? String(localized: "Sum \(sum), no matching target")
+            : String(localized: "Sum \(sum)")
+    }
+}
+
+/// A short sideways shake; advance `animatableData` by one to play it.
+struct Shake: GeometryEffect {
+    var animatableData: CGFloat
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        ProjectionTransform(CGAffineTransform(translationX: 8 * sin(animatableData * .pi * 4), y: 0))
     }
 }

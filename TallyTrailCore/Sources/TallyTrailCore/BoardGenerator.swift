@@ -1,9 +1,15 @@
 /// Builds boards backwards: the grid is first split into connected paths,
 /// then digits are placed and every path sum becomes a target. The paths are
-/// kept as the solution, so every board is solvable by construction.
+/// kept as the solution, so every board is solvable by construction. Boards
+/// that are too forgiving or too full of traps for their level are rerolled.
 public enum BoardGenerator {
+    /// Part of every seed. Any change to the generator that alters its output
+    /// must raise this number, because the daily puzzle depends on all
+    /// devices producing the same board. `GoldenBoardTests` guards this.
+    public static let version: UInt64 = 1
+
     public static func generate(seed: UInt64, difficulty: Difficulty) -> Board {
-        generate(seed: seed, spec: difficulty.spec, stream: UInt64(difficulty.rawValue))
+        generate(seed: seed, spec: difficulty.spec, stream: version * 16 + UInt64(difficulty.rawValue))
     }
 
     public static func generate(seed: UInt64, spec: DifficultySpec, stream: UInt64 = 0) -> Board {
@@ -32,7 +38,16 @@ public enum BoardGenerator {
             if spec.requiresDistinctTargets, Set(sums).count != sums.count {
                 continue
             }
-            return Board(rows: size, columns: size, digits: digits, targets: sums.sorted(), solution: paths)
+            let board = Board(rows: size, columns: size, digits: digits, targets: sums.sorted(), solution: paths)
+            if let band = spec.openingForgiveness {
+                var solver = Solver(board: board)
+                guard let stats = solver.openingStats(targets: board.targets),
+                      band.lowerBound * stats.moves <= stats.good * 100,
+                      stats.good * 100 <= band.upperBound * stats.moves else {
+                    continue
+                }
+            }
+            return board
         }
     }
 

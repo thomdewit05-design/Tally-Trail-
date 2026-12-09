@@ -22,11 +22,20 @@ public enum Difficulty: Int, CaseIterable, Codable, Sendable {
     public var spec: DifficultySpec {
         switch self {
         case .easy:
-            return DifficultySpec(size: 4, pathCount: 5...6, pathLength: 2...4, requiresDistinctTargets: true)
+            return DifficultySpec(
+                size: 4, pathCount: 5...6, pathLength: 2...4,
+                requiresDistinctTargets: true, openingForgiveness: 35...100
+            )
         case .medium:
-            return DifficultySpec(size: 5, pathCount: 6...8, pathLength: 2...5, requiresDistinctTargets: false)
+            return DifficultySpec(
+                size: 5, pathCount: 6...8, pathLength: 2...5,
+                requiresDistinctTargets: false, openingForgiveness: 20...45
+            )
         case .hard:
-            return DifficultySpec(size: 6, pathCount: 8...10, pathLength: 3...6, requiresDistinctTargets: false)
+            return DifficultySpec(
+                size: 6, pathCount: 8...10, pathLength: 3...6,
+                requiresDistinctTargets: false, openingForgiveness: 0...62
+            )
         }
     }
 }
@@ -38,12 +47,24 @@ public struct DifficultySpec: Equatable, Sendable {
     public let pathLength: ClosedRange<Int>
     /// When true, no two target numbers on a board may be equal.
     public let requiresDistinctTargets: Bool
+    /// Accepted share (in percent) of opening moves that keep the board
+    /// solvable, as measured by `Solver.openingStats`. A high share means a
+    /// forgiving board, a low share a board full of traps. Nil skips the
+    /// check. These bands are a first estimate; retune them after playtests.
+    public let openingForgiveness: ClosedRange<Int>?
 
-    public init(size: Int, pathCount: ClosedRange<Int>, pathLength: ClosedRange<Int>, requiresDistinctTargets: Bool) {
+    public init(
+        size: Int,
+        pathCount: ClosedRange<Int>,
+        pathLength: ClosedRange<Int>,
+        requiresDistinctTargets: Bool,
+        openingForgiveness: ClosedRange<Int>? = nil
+    ) {
         self.size = size
         self.pathCount = pathCount
         self.pathLength = pathLength
         self.requiresDistinctTargets = requiresDistinctTargets
+        self.openingForgiveness = openingForgiveness
     }
 }
 

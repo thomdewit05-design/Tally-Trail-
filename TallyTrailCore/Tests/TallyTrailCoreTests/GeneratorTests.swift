@@ -1,15 +1,17 @@
 import XCTest
-@testable import TallyTrailCore
+import TallyTrailCore
 
 final class GeneratorTests: XCTestCase {
     private func assertThousandSeeds(_ difficulty: Difficulty, file: StaticString = #filePath, line: UInt = #line) {
         let spec = difficulty.spec
+        var pathCounts = Set<Int>()
         for seed in UInt64(0)..<1000 {
             let board = BoardGenerator.generate(seed: seed, difficulty: difficulty)
             if let issue = BoardValidator.firstIssue(in: board, spec: spec) {
                 XCTFail("seed \(seed): \(issue)", file: file, line: line)
                 return
             }
+            pathCounts.insert(board.solution.count)
             // Playing the stored solution must win the board with full score.
             var session = GameSession(board: board)
             for path in board.solution {
@@ -21,6 +23,7 @@ final class GeneratorTests: XCTestCase {
             XCTAssertTrue(session.isSolved, "seed \(seed)", file: file, line: line)
             XCTAssertEqual(session.stars, 3, "seed \(seed)", file: file, line: line)
         }
+        XCTAssertEqual(pathCounts, Set(spec.pathCount), file: file, line: line)
     }
 
     func testThousandSeedsEasy() { assertThousandSeeds(.easy) }
@@ -44,15 +47,6 @@ final class GeneratorTests: XCTestCase {
         for seed in UInt64(1000)..<1500 {
             let targets = BoardGenerator.generate(seed: seed, difficulty: .easy).targets
             XCTAssertEqual(Set(targets).count, targets.count, "seed \(seed)")
-        }
-    }
-
-    func testPathCountsCoverTheWholeRange() {
-        for difficulty in Difficulty.allCases {
-            let counts = Set((UInt64(0)..<300).map {
-                BoardGenerator.generate(seed: $0, difficulty: difficulty).solution.count
-            })
-            XCTAssertEqual(counts, Set(difficulty.spec.pathCount), "\(difficulty)")
         }
     }
 

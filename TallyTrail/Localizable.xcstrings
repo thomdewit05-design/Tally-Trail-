@@ -2,46 +2,174 @@
   "sourceLanguage" : "en",
   "strings" : {
     "%lld left" : {
-      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "%lld over" } } }
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld over"
+          }
+        }
+      }
     },
     "%lld of 3 stars" : {
-      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "%lld van 3 sterren" } } }
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld van 3 sterren"
+          }
+        }
+      }
     },
     "%lld, row %lld, column %lld" : {
-      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld, rij %2$lld, kolom %3$lld" } } }
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld, rij %2$lld, kolom %3$lld"
+          }
+        }
+      }
     },
     "Close" : {
-      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Sluiten" } } }
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluiten"
+          }
+        }
+      }
     },
     "Done" : {
-      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Klaar" } } }
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klaar"
+          }
+        }
+      }
     },
     "Easy" : {
-      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Makkelijk" } } }
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makkelijk"
+          }
+        }
+      }
     },
     "Hard" : {
-      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Moeilijk" } } }
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moeilijk"
+          }
+        }
+      }
     },
     "Medium" : {
-      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Gemiddeld" } } }
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemiddeld"
+          }
+        }
+      }
     },
     "Selected" : {
-      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Geselecteerd" } } }
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geselecteerd"
+          }
+        }
+      }
     },
     "Solved!" : {
-      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Opgelost!" } } }
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opgelost!"
+          }
+        }
+      }
+    },
+    "Start over" : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opnieuw"
+          }
+        }
+      }
     },
     "Sum %lld" : {
-      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Som %lld" } } }
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som %lld"
+          }
+        }
+      }
+    },
+    "Sum %lld, no matching target" : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som %lld, geen passend doel"
+          }
+        }
+      }
     },
     "Target %lld" : {
-      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Doel %lld" } } }
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doel %lld"
+          }
+        }
+      }
     },
     "Target %lld, used" : {
-      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Doel %lld, gebruikt" } } }
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doel %lld, gebruikt"
+          }
+        }
+      }
+    },
+    "This can't be solved from here. Undo or start over." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zo is het bord niet meer op te lossen. Maak een zet ongedaan of begin opnieuw."
+          }
+        }
+      }
     },
     "Undo" : {
-      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Ongedaan maken" } } }
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ongedaan maken"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

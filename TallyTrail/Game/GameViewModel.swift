@@ -5,6 +5,12 @@ import TallyTrailCore
 final class GameViewModel: ObservableObject, Identifiable {
     @Published private(set) var session: GameSession
     @Published private(set) var input = PathInput()
+    /// True when no sequence of moves can clear the board any more.
+    @Published private(set) var isStuck = false
+    /// The sum of the last path that matched no target, shown briefly.
+    @Published private(set) var rejectedSum: Int?
+    /// Goes up on every rejected path; drives the shake animation.
+    @Published private(set) var rejectionCount = 0
 
     private let startedAt = Date()
 
@@ -31,6 +37,7 @@ final class GameViewModel: ObservableObject, Identifiable {
     func touch(at cell: Position?) {
         guard !session.isSolved else { return }
         if input.touch(at: cell, in: session) {
+            rejectedSum = nil
             Haptics.tile()
         }
     }
@@ -55,7 +62,26 @@ final class GameViewModel: ObservableObject, Identifiable {
         if undone != nil {
             Haptics.tile()
         }
+        rejectedSum = nil
+        isStuck = session.isStuck(budget: Self.stuckCheckBudget)
     }
+
+    func restart() {
+        input.reset()
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+            session.restart()
+        }
+        rejectedSum = nil
+        isStuck = false
+    }
+
+    var canRestart: Bool {
+        !session.moves.isEmpty && !session.isSolved
+    }
+
+    /// Kept small so the check after a move never causes a visible pause. If
+    /// it runs out the board is simply not reported as stuck.
+    private static let stuckCheckBudget = 400_000
 
     private func submit(_ path: [Position]) {
         let result = withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
@@ -66,8 +92,15 @@ final class GameViewModel: ObservableObject, Identifiable {
             if session.isSolved {
                 session.elapsedSeconds = Date().timeIntervalSince(startedAt)
             }
+            isStuck = session.isStuck(budget: Self.stuckCheckBudget)
             Haptics.success()
-        case .noMatch, .invalid:
+        case .noMatch(let sum):
+            rejectedSum = sum
+            withAnimation(.linear(duration: 0.35)) {
+                rejectionCount += 1
+            }
+            Haptics.rejected()
+        case .invalid:
             Haptics.rejected()
         }
     }

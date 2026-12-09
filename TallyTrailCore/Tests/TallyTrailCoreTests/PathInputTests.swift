@@ -1,5 +1,5 @@
 import XCTest
-@testable import TallyTrailCore
+import TallyTrailCore
 
 final class PathInputTests: XCTestCase {
     private func p(_ row: Int, _ column: Int) -> Position {

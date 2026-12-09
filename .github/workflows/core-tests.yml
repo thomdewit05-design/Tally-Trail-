@@ -16,4 +16,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run unit tests
-        run: swift test --package-path TallyTrailCore
+        run: swift test -c release --package-path TallyTrailCore

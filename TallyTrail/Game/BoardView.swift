@@ -59,6 +59,13 @@ struct BoardView: View {
                 ForEach(model.board.allPositions, id: \.self) { position in
                     tile(at: position, layout: layout)
                 }
+
+                if let last = model.path.last, let sum = model.runningSum {
+                    SumBubble(sum: sum, matches: model.matchingTargetIndex != nil)
+                        .position(bubblePosition(above: last, layout: layout))
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
             .contentShape(Rectangle())
@@ -69,6 +76,13 @@ struct BoardView: View {
             )
         }
         .aspectRatio(CGFloat(model.board.columns) / CGFloat(model.board.rows), contentMode: .fit)
+    }
+
+    /// Above the last tile so the finger does not cover it; in the top row,
+    /// where that would leave the board, further up still clears the finger.
+    private func bubblePosition(above position: Position, layout: BoardLayout) -> CGPoint {
+        let center = layout.center(of: position)
+        return CGPoint(x: center.x, y: center.y - layout.tile * 0.95)
     }
 
     private func tile(at position: Position, layout: BoardLayout) -> some View {
@@ -112,6 +126,28 @@ struct TileView: View {
             .scaleEffect(isCleared ? 0.2 : (isSelected ? 1.05 : 1))
             .opacity(isCleared ? 0 : 1)
             .animation(.easeOut(duration: 0.12), value: isSelected)
+    }
+}
+
+/// The running sum, shown next to the path so it stays visible while a
+/// finger covers the tiles.
+struct SumBubble: View {
+    let sum: Int
+    let matches: Bool
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(verbatim: String(sum))
+                .font(.system(.title3, design: .rounded).weight(.bold).monospacedDigit())
+            if matches {
+                Image(systemName: "checkmark")
+                    .font(.footnote.weight(.bold))
+            }
+        }
+        .foregroundStyle(Color(.systemBackground))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(Color.primary, in: Capsule())
     }
 }
 
