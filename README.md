@@ -4,7 +4,9 @@ A daily number puzzle for iPhone: drag paths over digit tiles so each path adds 
 
 ## Layout
 
-- `TallyTrailCore/` – game logic as a Swift package with no UI code: board model, path rules, seeded generator, session state (undo, hints, score).
+- `TallyTrailCore/` – game logic as a Swift package with no UI code: board model, path rules, seeded generator, session state (undo, hints, score), touch-to-path input.
+- `TallyTrail/` – the SwiftUI app. Open `TallyTrail.xcodeproj` in Xcode 16 or newer.
+- `TallyTrailUITests/` – UI tests that play a board of every level to the win screen.
 
 ## Tests
 
@@ -12,4 +14,4 @@ A daily number puzzle for iPhone: drag paths over digit tiles so each path adds 
 swift test --package-path TallyTrailCore
 ```
 
-The same command runs in GitHub Actions on every push that touches the package.
+The same command runs in GitHub Actions on every push that touches the package. Pushes that touch the app also build it on a macOS runner and run the UI tests in the simulator.

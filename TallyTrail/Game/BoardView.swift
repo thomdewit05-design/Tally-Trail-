@@ -1,0 +1,130 @@
+import SwiftUI
+import TallyTrailCore
+
+/// Tile geometry for a board drawn in a given size.
+struct BoardLayout {
+    let rows: Int
+    let columns: Int
+    let tile: CGFloat
+    let spacing: CGFloat
+
+    init(size: CGSize, rows: Int, columns: Int) {
+        self.rows = rows
+        self.columns = columns
+        let gapRatio: CGFloat = 0.12
+        let unit = min(
+            size.width / (CGFloat(columns) + gapRatio * CGFloat(columns - 1)),
+            size.height / (CGFloat(rows) + gapRatio * CGFloat(rows - 1))
+        )
+        tile = max(unit, 1)
+        spacing = tile * gapRatio
+    }
+
+    func center(of position: Position) -> CGPoint {
+        CGPoint(
+            x: CGFloat(position.column) * (tile + spacing) + tile / 2,
+            y: CGFloat(position.row) * (tile + spacing) + tile / 2
+        )
+    }
+
+    /// The tile under a point. The outer edge of each tile does not count, so
+    /// a finger cutting a corner does not pick up the diagonal neighbour.
+    func cell(at point: CGPoint) -> Position? {
+        let step = tile + spacing
+        let column = Int((point.x / step).rounded(.down))
+        let row = Int((point.y / step).rounded(.down))
+        guard row >= 0, row < rows, column >= 0, column < columns else { return nil }
+        let position = Position(row: row, column: column)
+        let middle = center(of: position)
+        let reach = tile * 0.4
+        guard abs(point.x - middle.x) <= reach, abs(point.y - middle.y) <= reach else { return nil }
+        return position
+    }
+}
+
+struct BoardView: View {
+    @ObservedObject var model: GameViewModel
+
+    var body: some View {
+        GeometryReader { proxy in
+            let layout = BoardLayout(size: proxy.size, rows: model.board.rows, columns: model.board.columns)
+            ZStack(alignment: .topLeading) {
+                PathLine(points: model.path.map(layout.center(of:)))
+                    .stroke(
+                        Color.accentColor,
+                        style: StrokeStyle(lineWidth: layout.tile * 0.34, lineCap: .round, lineJoin: .round)
+                    )
+                    .accessibilityHidden(true)
+
+                ForEach(model.board.allPositions, id: \.self) { position in
+                    tile(at: position, layout: layout)
+                }
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                    .onChanged { model.touch(at: layout.cell(at: $0.location)) }
+                    .onEnded { _ in model.touchEnded() }
+            )
+        }
+        .aspectRatio(CGFloat(model.board.columns) / CGFloat(model.board.rows), contentMode: .fit)
+    }
+
+    private func tile(at position: Position, layout: BoardLayout) -> some View {
+        let digit = model.board.digit(at: position)
+        let isCleared = model.session.isCleared(position)
+        let isSelected = model.path.contains(position)
+        return TileView(digit: digit, isSelected: isSelected, isCleared: isCleared, size: layout.tile)
+            .frame(width: layout.tile, height: layout.tile)
+            .position(layout.center(of: position))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(
+                String(localized: "\(digit), row \(position.row + 1), column \(position.column + 1)")
+            )
+            .accessibilityValue(isSelected ? String(localized: "Selected") : "")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { model.activate(position) }
+            .accessibilityIdentifier("tile-\(position.row)-\(position.column)")
+            .accessibilityHidden(isCleared)
+    }
+}
+
+struct TileView: View {
+    let digit: Int
+    let isSelected: Bool
+    let isCleared: Bool
+    let size: CGFloat
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
+        shape
+            .fill(isSelected ? Color.accentColor : Color(.secondarySystemBackground))
+            .overlay {
+                // Selection is shown by an outline as well as by colour.
+                shape.strokeBorder(Color.primary, lineWidth: isSelected ? max(size * 0.05, 2) : 0)
+            }
+            .overlay {
+                Text(verbatim: String(digit))
+                    .font(.system(size: size * 0.5, weight: .semibold, design: .rounded))
+                    .foregroundStyle(isSelected ? Color(.systemBackground) : Color.primary)
+            }
+            .scaleEffect(isCleared ? 0.2 : (isSelected ? 1.05 : 1))
+            .opacity(isCleared ? 0 : 1)
+            .animation(.easeOut(duration: 0.12), value: isSelected)
+    }
+}
+
+struct PathLine: Shape {
+    let points: [CGPoint]
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        guard let first = points.first else { return path }
+        path.move(to: first)
+        for point in points.dropFirst() {
+            path.addLine(to: point)
+        }
+        return path
+    }
+}

@@ -1,0 +1,48 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld left" : {
+      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "%lld over" } } }
+    },
+    "%lld of 3 stars" : {
+      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "%lld van 3 sterren" } } }
+    },
+    "%lld, row %lld, column %lld" : {
+      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld, rij %2$lld, kolom %3$lld" } } }
+    },
+    "Close" : {
+      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Sluiten" } } }
+    },
+    "Done" : {
+      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Klaar" } } }
+    },
+    "Easy" : {
+      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Makkelijk" } } }
+    },
+    "Hard" : {
+      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Moeilijk" } } }
+    },
+    "Medium" : {
+      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Gemiddeld" } } }
+    },
+    "Selected" : {
+      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Geselecteerd" } } }
+    },
+    "Solved!" : {
+      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Opgelost!" } } }
+    },
+    "Sum %lld" : {
+      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Som %lld" } } }
+    },
+    "Target %lld" : {
+      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Doel %lld" } } }
+    },
+    "Target %lld, used" : {
+      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Doel %lld, gebruikt" } } }
+    },
+    "Undo" : {
+      "localizations" : { "nl" : { "stringUnit" : { "state" : "translated", "value" : "Ongedaan maken" } } }
+    }
+  },
+  "version" : "1.0"
+}

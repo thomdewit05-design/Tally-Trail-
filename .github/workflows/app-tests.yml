@@ -1,0 +1,47 @@
+name: App build and UI tests
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "TallyTrail/**"
+      - "TallyTrailUITests/**"
+      - "TallyTrail.xcodeproj/**"
+      - "TallyTrailCore/Sources/**"
+      - ".github/workflows/app-tests.yml"
+
+concurrency:
+  group: app-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ui-tests:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run UI tests in the simulator
+        run: |
+          xcodebuild -version
+          UDID=$(xcrun simctl list devices available | grep "iPhone" | grep -m1 -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}')
+          xcrun simctl list devices available | grep "$UDID"
+          mkdir -p "$RUNNER_TEMP/shots"
+          if ! TEST_RUNNER_TT_SHOT_DIR="$RUNNER_TEMP/shots" xcodebuild test \
+              -project TallyTrail.xcodeproj -scheme TallyTrail \
+              -destination "platform=iOS Simulator,id=$UDID" \
+              > "$RUNNER_TEMP/build.log" 2>&1; then
+            grep -E "error:|error :|XCTAssert|failed" "$RUNNER_TEMP/build.log" | head -80
+            echo "----- tail -----"
+            tail -60 "$RUNNER_TEMP/build.log"
+            exit 1
+          fi
+          grep -E "Test Case|Executed" "$RUNNER_TEMP/build.log" | tail -20
+          echo "Warnings:"
+          grep "warning:" "$RUNNER_TEMP/build.log" | sort -u | head -40 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-test-output
+          path: |
+            ${{ runner.temp }}/shots
+            ${{ runner.temp }}/build.log
