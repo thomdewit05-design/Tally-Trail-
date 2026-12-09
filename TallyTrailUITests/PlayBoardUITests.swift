@@ -77,7 +77,8 @@ final class PlayBoardUITests: XCTestCase {
         XCTAssertEqual(streak(in: app), "0")
         saveScreenshot(named: "home-streak-rescue")
         element("streak-rescue", in: app).tap()
-        XCTAssertEqual(streak(in: app), "2")
+        // Two days played plus the restored one.
+        XCTAssertEqual(streak(in: app), "3")
         XCTAssertFalse(element("streak-rescue", in: app).exists)
 
         // Several days missed: nothing to restore.
