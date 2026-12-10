@@ -8,6 +8,7 @@ struct TallyTrailApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(app)
+                .modifier(PadTextSize())
         }
     }
 }

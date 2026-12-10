@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import TallyTrailCore
 
 struct GameView: View {
@@ -207,8 +208,29 @@ struct GameView: View {
 }
 
 enum Layout {
+    static let isPad = UIDevice.current.userInterfaceIdiom == .pad
     /// Widest the content gets on large screens.
-    static let contentWidth: CGFloat = 620
+    static let contentWidth: CGFloat = isPad ? 820 : 620
+}
+
+/// On an iPad the screen is held further away, so text starts two steps
+/// larger than the size the player chose in Settings.
+struct PadTextSize: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var size
+
+    func body(content: Content) -> some View {
+        if Layout.isPad {
+            content.environment(\.dynamicTypeSize, Self.raised(size))
+        } else {
+            content
+        }
+    }
+
+    static func raised(_ size: DynamicTypeSize) -> DynamicTypeSize {
+        let all = DynamicTypeSize.allCases
+        guard let index = all.firstIndex(of: size) else { return size }
+        return all[min(index + 2, all.count - 1)]
+    }
 }
 
 /// Names the board in the header: its size plus the day number or level.
