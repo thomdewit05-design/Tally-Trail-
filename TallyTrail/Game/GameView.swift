@@ -282,7 +282,7 @@ struct TargetsRow: View {
                     .strikethrough(isUsed)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                    .frame(maxWidth: 52, minHeight: 44)
+                    .frame(maxWidth: Layout.isPad ? 72 : 52, minHeight: Layout.isPad ? 56 : 44)
                     .background(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .strokeBorder(isMatch ? Color.accentColor : Color.secondary.opacity(0.5), lineWidth: isMatch ? 3 : 1)

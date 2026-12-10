@@ -57,7 +57,7 @@ struct WinView: View {
                 .accessibilityIdentifier("win-done")
             }
             .padding(28)
-            .frame(maxWidth: 320)
+            .frame(maxWidth: Layout.isPad ? 440 : 320)
             .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             .padding(24)
         }
