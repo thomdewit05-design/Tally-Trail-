@@ -247,6 +247,73 @@ final class PlayBoardUITests: XCTestCase {
         saveScreenshot(named: "ipad-landscape-win")
     }
 
+    // MARK: Store screenshots
+
+    /// Takes the pictures for the App Store page in every language: a board
+    /// in play, the hardest board, the result, the home screen after a full
+    /// day with a three-day streak, and the archive. Only runs when
+    /// TT_STORE_SHOTS is set; it is not a test of the app.
+    @MainActor
+    func testStoreScreenshots() throws {
+        guard ProcessInfo.processInfo.environment["TT_STORE_SHOTS"] != nil else {
+            throw XCTSkip("Only for making App Store pictures")
+        }
+        let languages = ["en", "nl", "es", "fr", "de", "pt-BR", "it", "ru", "ja", "ko", "zh-Hans", "zh-Hant", "hi", "ar", "id", "tr"]
+        let today = PuzzleDay(index: baseDay)
+        for language in languages {
+            // Two earlier days, so today's home screen shows a streak of three.
+            for daysAgo in [2, 1] {
+                let app = launch(day: baseDay - daysAgo, reset: daysAgo == 2, language: language)
+                XCTAssertTrue(element("daily-0", in: app).waitForExistence(timeout: 15), "\(language): no home screen")
+                element("daily-0", in: app).tap()
+                for difficulty in Difficulty.allCases {
+                    let puzzle = PuzzleID.daily(day: today.adding(-daysAgo), difficulty: difficulty)
+                    XCTAssertTrue(element("board-\(puzzle.key)", in: app).waitForExistence(timeout: 10))
+                    play(puzzle.makeBoard(), in: app)
+                    XCTAssertTrue(element("win-view", in: app).waitForExistence(timeout: 5))
+                    element(difficulty == .hard ? "win-done" : "win-next", in: app).tap()
+                }
+                XCTAssertTrue(element("home-streak", in: app).waitForExistence(timeout: 5))
+                app.terminate()
+            }
+
+            let app = launch(day: baseDay, reset: false, language: language)
+            XCTAssertTrue(element("daily-0", in: app).waitForExistence(timeout: 15))
+            element("daily-0", in: app).tap()
+            for difficulty in Difficulty.allCases {
+                let puzzle = PuzzleID.daily(day: today, difficulty: difficulty)
+                XCTAssertTrue(element("board-\(puzzle.key)", in: app).waitForExistence(timeout: 10))
+                let solution = puzzle.makeBoard().solution
+                if difficulty == .easy {
+                    play(solution, in: app)
+                } else {
+                    // Clear part of the board, then leave a path half drawn.
+                    let cleared = difficulty == .medium ? solution.count / 2 : 1
+                    play(Array(solution[..<cleared]), in: app)
+                    for position in solution[cleared] {
+                        tile(position, in: app).tap()
+                    }
+                    saveScreenshot(named: "\(language)-\(difficulty == .medium ? "board" : "hard")")
+                    tile(solution[cleared][solution[cleared].count - 1], in: app).tap()
+                    play(Array(solution[(cleared + 1)...]), in: app)
+                }
+                XCTAssertTrue(element("win-view", in: app).waitForExistence(timeout: 5), "\(language): \(difficulty) not solved")
+                if difficulty == .hard {
+                    saveScreenshot(named: "\(language)-win")
+                    element("win-done", in: app).tap()
+                } else {
+                    element("win-next", in: app).tap()
+                }
+            }
+            XCTAssertEqual(streak(in: app), "3")
+            saveScreenshot(named: "\(language)-home")
+            element("archive", in: app).tap()
+            XCTAssertTrue(element("archive-1", in: app).waitForExistence(timeout: 5))
+            saveScreenshot(named: "\(language)-archive")
+            app.terminate()
+        }
+    }
+
     // MARK: Advertising
 
     /// No ads in the tutorial and on the first three boards; then a banner
