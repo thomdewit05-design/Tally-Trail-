@@ -12,40 +12,48 @@ permissions:
 jobs:
   screenshots:
     runs-on: macos-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [iphone, ipad]
     steps:
       - uses: actions/checkout@v4
       - name: Photograph the app
+        timeout-minutes: 130
         run: |
           xcodebuild -version
-          xcrun simctl list devices available | grep -E "iPhone|iPad"
           pick() { xcrun simctl list devices available | grep "$1" | grep -m1 -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}'; }
-          PHONE=$(pick "iPhone 17 Pro (" || pick "iPhone")
-          PAD=$(pick "iPad Pro 13" || pick "iPad Air 13" || pick "iPad")
-          for KIND in iphone ipad; do
-            if [ "$KIND" = iphone ]; then UDID=$PHONE; else UDID=$PAD; fi
-            xcrun simctl list devices available | grep "$UDID"
-            xcrun simctl bootstatus "$UDID" -b
-            xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
-            OUT="$GITHUB_WORKSPACE/AppStore/screenshots/raw/$KIND"
-            rm -rf "$OUT"; mkdir -p "$OUT"
-            if ! TEST_RUNNER_TT_SHOT_DIR="$OUT" TEST_RUNNER_TT_STORE_SHOTS=1 xcodebuild test \
-                -project TallyTrail.xcodeproj -scheme TallyTrail \
-                -destination "platform=iOS Simulator,id=$UDID" \
-                -only-testing:TallyTrailUITests/PlayBoardUITests/testStoreScreenshots \
-                > "$RUNNER_TEMP/shots-$KIND.log" 2>&1; then
-              grep -E "error:|error :|XCTAssert|failed" "$RUNNER_TEMP/shots-$KIND.log" | head -40
-              tail -30 "$RUNNER_TEMP/shots-$KIND.log"
-            fi
-            grep -E "Test Case.*(passed|failed)|Executed" "$RUNNER_TEMP/shots-$KIND.log" | tail -5
-            ls "$OUT" | wc -l
-            sips -g pixelWidth -g pixelHeight "$OUT/en-home.png" || true
-          done
+          KIND=${{ matrix.kind }}
+          if [ "$KIND" = iphone ]; then
+            UDID=$(pick "iPhone 17 Pro (" || pick "iPhone")
+          else
+            UDID=$(pick "iPad Pro 13" || pick "iPad Air 13" || pick "iPad")
+          fi
+          xcrun simctl list devices available | grep "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+          OUT="$GITHUB_WORKSPACE/AppStore/screenshots/raw/$KIND"
+          rm -rf "$OUT"; mkdir -p "$OUT"
+          if ! TEST_RUNNER_TT_SHOT_DIR="$OUT" TEST_RUNNER_TT_STORE_SHOTS=1 xcodebuild test \
+              -project TallyTrail.xcodeproj -scheme TallyTrail \
+              -destination "platform=iOS Simulator,id=$UDID" \
+              -only-testing:TallyTrailUITests/PlayBoardUITests/testStoreScreenshots \
+              > "$RUNNER_TEMP/shots.log" 2>&1; then
+            grep -E "error:|error :|XCTAssert|failed" "$RUNNER_TEMP/shots.log" | head -40
+            tail -30 "$RUNNER_TEMP/shots.log"
+          fi
+          grep -E "Test Case.*(passed|failed)|Executed" "$RUNNER_TEMP/shots.log" | tail -5
+          ls "$OUT" | wc -l
+          sips -g pixelWidth -g pixelHeight "$OUT/en-home.png" || true
       - name: Commit the pictures
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add AppStore/screenshots/raw
-          git commit -m "Add raw App Store screenshots" || echo "nothing new"
-          git pull --rebase origin "$GITHUB_REF_NAME"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          git commit -m "Add raw App Store screenshots (${{ matrix.kind }})" || echo "nothing new"
+          for try in 1 2 3 4 5; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break
+            sleep 15
+          done
