@@ -5,6 +5,13 @@ name: Store screenshots
 # branch it was started from.
 on:
   workflow_dispatch:
+    inputs:
+      kinds:
+        description: Devices, as a JSON list
+        default: '["iphone","ipad"]'
+      languages:
+        description: Languages to redo, separated by commas (empty = all)
+        default: ""
 
 permissions:
   contents: write
@@ -16,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [iphone, ipad]
+        kind: ${{ fromJSON(inputs.kinds) }}
     steps:
       - uses: actions/checkout@v4
       - name: Photograph the app
@@ -34,8 +41,9 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
           OUT="$GITHUB_WORKSPACE/AppStore/screenshots/raw/$KIND"
-          rm -rf "$OUT"; mkdir -p "$OUT"
-          if ! TEST_RUNNER_TT_SHOT_DIR="$OUT" TEST_RUNNER_TT_STORE_SHOTS=1 xcodebuild test \
+          if [ -z "${{ inputs.languages }}" ]; then rm -rf "$OUT"; fi
+          mkdir -p "$OUT"
+          if ! TEST_RUNNER_TT_SHOT_DIR="$OUT" TEST_RUNNER_TT_STORE_SHOTS=1 TEST_RUNNER_TT_STORE_LANGUAGES="${{ inputs.languages }}" xcodebuild test \
               -project TallyTrail.xcodeproj -scheme TallyTrail \
               -destination "platform=iOS Simulator,id=$UDID" \
               -only-testing:TallyTrailUITests/PlayBoardUITests/testStoreScreenshots \

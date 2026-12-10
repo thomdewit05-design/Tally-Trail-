@@ -258,7 +258,11 @@ final class PlayBoardUITests: XCTestCase {
         guard ProcessInfo.processInfo.environment["TT_STORE_SHOTS"] != nil else {
             throw XCTSkip("Only for making App Store pictures")
         }
-        let languages = ["en", "nl", "es", "fr", "de", "pt-BR", "it", "ru", "ja", "ko", "zh-Hans", "zh-Hant", "hi", "ar", "id", "tr"]
+        var languages = ["en", "nl", "es", "fr", "de", "pt-BR", "it", "ru", "ja", "ko", "zh-Hans", "zh-Hant", "hi", "ar", "id", "tr"]
+        // TT_STORE_LANGUAGES=it,ru redoes only those languages.
+        if let only = ProcessInfo.processInfo.environment["TT_STORE_LANGUAGES"], !only.isEmpty {
+            languages = only.split(separator: ",").map(String.init)
+        }
         let today = PuzzleDay(index: baseDay)
         for language in languages {
             // Two earlier days, so today's home screen shows a streak of three.
@@ -300,7 +304,12 @@ final class PlayBoardUITests: XCTestCase {
                 XCTAssertTrue(element("win-view", in: app).waitForExistence(timeout: 5), "\(language): \(difficulty) not solved")
                 if difficulty == .hard {
                     saveScreenshot(named: "\(language)-win")
-                    element("win-done", in: app).tap()
+                    // The tap is sometimes lost while the result slides in.
+                    for _ in 0..<5 where element("win-view", in: app).exists {
+                        element("win-done", in: app).tap()
+                        sleep(1)
+                    }
+                    XCTAssertFalse(element("win-view", in: app).exists, "\(language): result screen stays open")
                 } else {
                     element("win-next", in: app).tap()
                 }
