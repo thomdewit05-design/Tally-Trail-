@@ -1,0 +1,13 @@
+{
+  "name": "tally-trail-store-images",
+  "private": true,
+  "description": "Builds the App Store pictures from the raw screenshots",
+  "dependencies": {
+    "@fontsource/noto-sans-arabic": "^5",
+    "@fontsource/noto-sans-devanagari": "^5",
+    "@fontsource/noto-sans-jp": "^5",
+    "@fontsource/noto-sans-kr": "^5",
+    "@fontsource/noto-sans-sc": "^5",
+    "@fontsource/noto-sans-tc": "^5"
+  }
+}
