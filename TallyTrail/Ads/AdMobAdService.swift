@@ -88,8 +88,7 @@ final class AdMobAdService: NSObject, AdService {
     func makeBanner(width: CGFloat, onFailure: @escaping () -> Void) -> AnyView {
         guard sdkStarted else {
             // No consent (yet): no request, no strip.
-            DispatchQueue.main.async(execute: onFailure)
-            return AnyView(EmptyView())
+            return AnyView(Color.clear.frame(height: 0).onAppear(perform: onFailure))
         }
         let size = largeAnchoredAdaptiveBanner(width: width)
         return AnyView(

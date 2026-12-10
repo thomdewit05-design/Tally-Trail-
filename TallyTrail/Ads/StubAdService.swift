@@ -29,8 +29,7 @@ final class StubAdService: AdService {
 
     func makeBanner(width: CGFloat, onFailure: @escaping () -> Void) -> AnyView {
         guard mode == .stub else {
-            DispatchQueue.main.async(execute: onFailure)
-            return AnyView(EmptyView())
+            return AnyView(Color.clear.frame(height: 0).onAppear(perform: onFailure))
         }
         return AnyView(
             Text(verbatim: "Test banner")

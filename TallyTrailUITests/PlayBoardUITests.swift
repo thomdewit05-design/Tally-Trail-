@@ -367,12 +367,20 @@ final class PlayBoardUITests: XCTestCase {
         let app = launch(day: baseDay, reset: true, ads: nil, boardsSolved: 3)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         XCTAssertTrue(element("home-streak", in: app).waitForExistence(timeout: 10))
-        // Apple's tracking question comes up some seconds after launch, once
-        // the consent request has returned. Answer it wherever it shows.
+        // In this order: Google's own explanation (shown for the test app
+        // ID), then Apple's tracking question. Answer each as it shows up.
         let practice = element("practice", in: app)
+        var explained = false
         var asked = false
-        let deadline = Date().addingTimeInterval(40)
-        while Date() < deadline {
+        let deadline = Date().addingTimeInterval(45)
+        while Date() < deadline, !asked {
+            let explanation = app.webViews.buttons["Continue"]
+            if !explained, explanation.exists {
+                saveScreenshot(named: "consent-explanation")
+                explanation.tap()
+                explained = true
+                continue
+            }
             let candidates = [
                 springboard.buttons["Ask App Not to Track"],
                 app.buttons["Ask App Not to Track"],
@@ -383,13 +391,11 @@ final class PlayBoardUITests: XCTestCase {
                 saveScreenshot(named: "tracking-question")
                 button.tap()
                 asked = true
-                break
+            } else {
+                Thread.sleep(forTimeInterval: 0.5)
             }
-            if asked == false, practice.exists, practice.isHittable, Date() > deadline.addingTimeInterval(-15) {
-                break
-            }
-            Thread.sleep(forTimeInterval: 0.5)
         }
+        print("TT-ATT explanation shown: \(explained)")
         print("TT-ATT tracking question answered: \(asked)")
         if !practice.isHittable {
             saveScreenshot(named: "real-sdk-blocked")
