@@ -82,7 +82,7 @@ final class AdMobAdService: NSObject, AdService {
     // MARK: Banner
 
     func bannerHeight(width: CGFloat) -> CGFloat {
-        portraitAnchoredAdaptiveBanner(width: width).size.height
+        largeAnchoredAdaptiveBanner(width: width).size.height
     }
 
     func makeBanner(width: CGFloat, onFailure: @escaping () -> Void) -> AnyView {
@@ -90,7 +90,7 @@ final class AdMobAdService: NSObject, AdService {
             // No consent (yet): no request, no strip.
             return AnyView(Color.clear.frame(height: 0).onAppear(perform: onFailure))
         }
-        let size = portraitAnchoredAdaptiveBanner(width: width)
+        let size = largeAnchoredAdaptiveBanner(width: width)
         return AnyView(
             AdMobBanner(adUnitID: ids.banner, adSize: size, onFailure: onFailure) { [weak self] in
                 self?.onImpression?(.banner)
