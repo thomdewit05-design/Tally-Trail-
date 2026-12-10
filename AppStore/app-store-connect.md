@@ -64,7 +64,7 @@ Verplicht: iPhone 6,9 inch (1320 × 2868 of 1290 × 2796 pixels), minimaal één
 ### Vóór je op "Indienen" drukt
 
 - Kies de build in het onderdeel "Build" (nu build 2; na de vertalingen komt build 3).
-- De echte AdMob-ID's moeten in de app staan: `TallyTrail/Ads/AdUnitIDs.plist` en de build-instelling `ADMOB_APP_ID`. De TestFlight-builds gebruiken Googles test-ID's; met test-ID's verdien je niets.
+- De echte AdMob-ID's staan in de app (`TallyTrail/Ads/AdUnitIDs.plist` en de build-instelling `ADMOB_APP_ID`). TestFlight-builds tonen bewust testadvertenties; alleen de versie uit de App Store toont echte.
 - Fase 5 (aankoop) en fase 6 (afwerking, definitief icoon) zijn nog niet gedaan.
 
 ## Zoekwoorden: waar de keuzes vandaan komen

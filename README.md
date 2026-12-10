@@ -20,9 +20,7 @@ The same command runs in GitHub Actions on every push that touches the package. 
 
 - All ad code sits behind the `AdService` protocol in `TallyTrail/Ads/`. `AdMobAdService.swift` is the only file that imports the Google Mobile Ads and UMP SDKs (added with Swift Package Manager).
 - When and how often ads appear is decided by `AdPolicy` in the core package; the numbers are in `GameConfig.swift`.
-- The project ships with Google's test IDs only. Before release fill in:
-  - `TallyTrail/Ads/AdUnitIDs.plist` – the banner, interstitial and rewarded ad unit IDs;
-  - the build setting `ADMOB_APP_ID` of the TallyTrail target – the AdMob app ID.
+- The live ad unit IDs are in `TallyTrail/Ads/AdUnitIDs.plist`, the AdMob app ID in the build setting `ADMOB_APP_ID` of the TallyTrail target. The live units are only used in the App Store version; debug builds and TestFlight builds show Google's test ads (`AdUnitIDs.usesLiveAds`).
 - Order before the first ad: Google's consent form (UMP, where required), then Apple's tracking question, then the SDK starts. This begins after the tutorial.
 - UI tests replace the SDK with `StubAdService` through the launch argument `-uitestAds instant|stub|fail`.
 

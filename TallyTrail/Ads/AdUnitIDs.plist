@@ -4,15 +4,17 @@
   Real ad unit IDs from the AdMob account go here, for example
   ca-app-pub-1234567890123456/1234567890.
   A field that is left empty uses Google's test ad unit.
+  These IDs are only used in the App Store version: development builds and
+  TestFlight builds always show Google's test ads (see AdUnitIDs.swift).
   The AdMob app ID is the build setting ADMOB_APP_ID of the TallyTrail target.
 -->
 <plist version="1.0">
 <dict>
 	<key>Banner</key>
-	<string></string>
+	<string>ca-app-pub-2889563354210788/8866280699</string>
 	<key>Interstitial</key>
-	<string></string>
+	<string>ca-app-pub-2889563354210788/1679869905</string>
 	<key>Rewarded</key>
-	<string></string>
+	<string>ca-app-pub-2889563354210788/2582722183</string>
 </dict>
 </plist>
