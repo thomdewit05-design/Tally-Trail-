@@ -16,6 +16,90 @@
             "state": "translated",
             "value": "Met je keuze bepaal je of de advertenties in dit gratis spel op jou worden afgestemd."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu elección decide si los anuncios de este juego gratuito pueden adaptarse a ti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre choix détermine si les publicités de ce jeu gratuit peuvent être adaptées à vous."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Auswahl entscheidet, ob die Werbung in diesem kostenlosen Spiel auf dich zugeschnitten werden darf."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua escolha decide se os anúncios deste jogo gratuito podem ser personalizados para você."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua scelta decide se gli annunci di questo gioco gratuito possono essere personalizzati per te."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш выбор определяет, может ли реклама в этой бесплатной игре подбираться под вас."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この選択により、この無料ゲームの広告をあなたに合わせて表示できるかどうかが決まります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택에 따라 이 무료 게임의 광고가 맞춤형으로 표시될지 결정됩니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的选择决定这款免费游戏中的广告能否为你量身推荐。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的選擇決定這款免費遊戲中的廣告能否為你量身推薦。"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपकी पसंद तय करती है कि इस मुफ़्त गेम के विज्ञापन आपके अनुसार दिखाए जा सकते हैं या नहीं।"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختيارك يحدد ما إذا كان يمكن تخصيص إعلانات هذه اللعبة المجانية لك."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilihanmu menentukan apakah iklan di game gratis ini boleh disesuaikan untukmu."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçimin, bu ücretsiz oyundaki reklamların sana göre uyarlanıp uyarlanamayacağını belirler."
+          }
         }
       }
     }

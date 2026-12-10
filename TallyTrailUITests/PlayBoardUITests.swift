@@ -182,6 +182,38 @@ final class PlayBoardUITests: XCTestCase {
         XCTAssertTrue(element("board-\(older.key)", in: app).waitForExistence(timeout: 10))
     }
 
+    // MARK: Languages
+
+    /// Starts the app in every language it ships in, checks that the home
+    /// screen and a board appear with translated text, and keeps a
+    /// screenshot of each. In Arabic (right to left) a whole board is
+    /// played, to prove the board itself is not mirrored.
+    @MainActor
+    func testEveryLanguageShowsHomeAndBoard() {
+        let languages = ["nl", "es", "fr", "de", "pt-BR", "it", "ru", "ja", "ko", "zh-Hans", "zh-Hant", "hi", "ar", "id", "tr"]
+        let puzzle = PuzzleID.practice(level: 1)
+        for language in languages {
+            let app = launch(day: baseDay, reset: true, language: language)
+            let practice = element("practice", in: app)
+            XCTAssertTrue(practice.waitForExistence(timeout: 10), "\(language): no home screen")
+            XCTAssertFalse(practice.label.contains("Practice"), "\(language): home screen is still English")
+            saveScreenshot(named: "language-\(language)-home")
+            practice.tap()
+            XCTAssertTrue(element("board-\(puzzle.key)", in: app).waitForExistence(timeout: 10), "\(language): no board")
+            XCTAssertFalse(element("undo", in: app).label.contains("Undo"), "\(language): board is still English")
+            saveScreenshot(named: "language-\(language)-board")
+            if language == "ar" {
+                let first = tile(Position(row: 0, column: 0), in: app)
+                let last = tile(Position(row: 0, column: 3), in: app)
+                XCTAssertLessThan(first.frame.minX, last.frame.minX, "board is mirrored in Arabic")
+                play(puzzle.makeBoard(), in: app)
+                XCTAssertTrue(element("win-view", in: app).waitForExistence(timeout: 5), "Arabic board not solved")
+                saveScreenshot(named: "language-ar-win")
+            }
+            app.terminate()
+        }
+    }
+
     // MARK: Advertising
 
     /// No ads in the tutorial and on the first three boards; then a banner
@@ -416,7 +448,8 @@ final class PlayBoardUITests: XCTestCase {
     /// nil runs the real SDK. `boardsSolved` skips the ad-free start.
     @MainActor
     private func launch(
-        day: Int, reset: Bool, skipTutorial: Bool = true, ads: String? = "instant", boardsSolved: Int? = nil
+        day: Int, reset: Bool, skipTutorial: Bool = true, ads: String? = "instant", boardsSolved: Int? = nil,
+        language: String? = nil
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
@@ -426,6 +459,9 @@ final class PlayBoardUITests: XCTestCase {
         ]
         if let ads {
             app.launchArguments += ["-uitestAds", ads]
+        }
+        if let language {
+            app.launchArguments += ["-AppleLanguages", "(\(language))"]
         }
         if let boardsSolved {
             app.launchArguments += ["-uitestBoardsSolved", String(boardsSolved)]

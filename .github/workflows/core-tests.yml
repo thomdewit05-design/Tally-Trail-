@@ -4,12 +4,20 @@ on:
   push:
     paths:
       - "TallyTrailCore/**"
+      - "TallyTrail/*.xcstrings"
+      - "Scripts/**"
       - ".github/workflows/core-tests.yml"
   pull_request:
     paths:
       - "TallyTrailCore/**"
 
 jobs:
+  translations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that every text is translated into every language
+        run: python3 Scripts/check_strings.py
   test:
     runs-on: ubuntu-latest
     container: swift:6.0

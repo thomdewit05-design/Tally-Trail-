@@ -25,3 +25,7 @@ The same command runs in GitHub Actions on every push that touches the package. 
   - the build setting `ADMOB_APP_ID` of the TallyTrail target – the AdMob app ID.
 - Order before the first ad: Google's consent form (UMP, where required), then Apple's tracking question, then the SDK starts. This begins after the tutorial.
 - UI tests replace the SDK with `StubAdService` through the launch argument `-uitestAds instant|stub|fail`.
+
+## Languages
+
+English is the base language. The app is also translated into Dutch, Spanish, French, German, Portuguese (Brazil), Italian, Russian, Japanese, Korean, Chinese (Simplified and Traditional), Hindi, Arabic, Indonesian and Turkish. All texts are in `TallyTrail/Localizable.xcstrings`; `Scripts/check_strings.py` checks that none is missing. The board and the targets stay left to right in every language.

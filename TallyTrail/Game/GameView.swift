@@ -23,7 +23,10 @@ struct GameView: View {
         VStack(spacing: 20) {
             header
 
+            // Targets and board keep the same left-to-right layout in every
+            // language, so a puzzle looks the same everywhere.
             TargetsRow(model: model)
+                .environment(\.layoutDirection, .leftToRight)
 
             RunningSumView(
                 sum: model.runningSum ?? model.rejectedSum,
@@ -34,6 +37,7 @@ struct GameView: View {
             .modifier(Shake(animatableData: CGFloat(model.rejectionCount)))
 
             BoardView(model: model)
+                .environment(\.layoutDirection, .leftToRight)
                 .frame(maxWidth: model.isTutorial ? 260 : .infinity)
 
             if model.isStuck {
