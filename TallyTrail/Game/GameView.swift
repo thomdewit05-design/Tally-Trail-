@@ -65,6 +65,10 @@ struct GameView: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
+        // On an iPad the board stays a comfortable size instead of filling
+        // the whole screen.
+        .frame(maxWidth: Layout.contentWidth)
+        .frame(maxWidth: .infinity)
         .overlay {
             if model.session.isSolved {
                 if model.isTutorial {
@@ -200,6 +204,11 @@ struct GameView: View {
         .disabled(!model.canRestart)
         .accessibilityIdentifier("restart")
     }
+}
+
+enum Layout {
+    /// Widest the content gets on large screens.
+    static let contentWidth: CGFloat = 620
 }
 
 /// Names the board in the header: its size plus the day number or level.

@@ -79,6 +79,8 @@ struct DayDetailView: View {
         ScrollView {
             DayBoardsView(day: day)
                 .padding(20)
+                .frame(maxWidth: Layout.contentWidth)
+                .frame(maxWidth: .infinity)
         }
         .navigationTitle(Text(AppModel.date(of: day), format: .dateTime.day().month(.wide)))
         .navigationBarTitleDisplayMode(.inline)

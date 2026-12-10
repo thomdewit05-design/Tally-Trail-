@@ -1,6 +1,6 @@
 # Tally Trail
 
-A daily number puzzle for iPhone: drag paths over digit tiles so each path adds up to a target number, until the board is empty.
+A daily number puzzle for iPhone and iPad: drag paths over digit tiles so each path adds up to a target number, until the board is empty.
 
 ## Layout
 

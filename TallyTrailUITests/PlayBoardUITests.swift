@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 import TallyTrailCore
 
@@ -212,6 +213,38 @@ final class PlayBoardUITests: XCTestCase {
             }
             app.terminate()
         }
+    }
+
+    // MARK: iPad
+
+    /// On an iPad in landscape the whole board and the buttons must still
+    /// fit on screen, and a board must be playable. Skipped on iPhone,
+    /// which is portrait only.
+    @MainActor
+    func testIPadLandscapeKeepsTheBoardPlayable() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else {
+            throw XCTSkip("iPad only")
+        }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let puzzle = PuzzleID.daily(day: PuzzleDay(index: baseDay), difficulty: .hard)
+        let app = launch(day: baseDay, reset: true, ads: "stub", boardsSolved: 3)
+        element("daily-2", in: app).tap()
+        let board = element("board-\(puzzle.key)", in: app)
+        XCTAssertTrue(board.waitForExistence(timeout: 10))
+        let window = app.windows.firstMatch.frame
+        XCTAssertGreaterThan(window.width, window.height, "not in landscape")
+        let banner = element("ad-banner", in: app)
+        XCTAssertTrue(banner.waitForExistence(timeout: 5))
+        for part in [board, element("undo", in: app), element("target-0", in: app), banner] {
+            XCTAssertTrue(window.contains(part.frame), "\(part.identifier) falls outside the screen: \(part.frame)")
+        }
+        XCTAssertGreaterThanOrEqual(banner.frame.minY, element("undo", in: app).frame.maxY)
+        XCTAssertGreaterThan(tile(Position(row: 0, column: 0), in: app).frame.width, 40, "tiles too small to tap")
+        saveScreenshot(named: "ipad-landscape-board")
+        play(puzzle.makeBoard(), in: app)
+        XCTAssertTrue(element("win-view", in: app).waitForExistence(timeout: 5))
+        saveScreenshot(named: "ipad-landscape-win")
     }
 
     // MARK: Advertising

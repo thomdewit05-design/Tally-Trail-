@@ -59,7 +59,7 @@ Dit is mijn vertaling van Googles tekst naar de vragen van Apple; de kolommen "g
 
 ### Schermafbeeldingen
 
-Verplicht: iPhone 6,9 inch (1320 × 2868 of 1290 × 2796 pixels), minimaal één en maximaal tien per taal. Zonder eigen set per taal gebruikt Apple de Engelse. De schermafbeeldingen uit de testruns (map `ui-test-output` bij de GitHub-run) zijn van een iPhone 17 Pro en hebben niet dit formaat; teksten óp de schermafbeeldingen zitten niet in dit bestand.
+Verplicht: iPhone 6,9 inch (1320 × 2868 of 1290 × 2796 pixels), minimaal één en maximaal tien per taal. Omdat de app ook op iPad draait, zijn ook iPad-schermafbeeldingen van 13 inch verplicht (2064 × 2752 pixels). Zonder eigen set per taal gebruikt Apple de Engelse. De schermafbeeldingen uit de testruns (map `ui-test-output` bij de GitHub-run) zijn van een iPhone 17 Pro en hebben niet dit formaat; teksten óp de schermafbeeldingen zitten niet in dit bestand.
 
 ### Vóór je op "Indienen" drukt
 

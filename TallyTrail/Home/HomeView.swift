@@ -74,6 +74,8 @@ struct HomeView: View {
                     }
                 }
                 .padding(20)
+                .frame(maxWidth: Layout.contentWidth)
+                .frame(maxWidth: .infinity)
             }
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
