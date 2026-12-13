@@ -7,4 +7,4 @@ The files in this folder are the developer website for Tally Trail. They belong 
 - `privacy.html` – privacy policy (the Privacy Policy URL in App Store Connect).
 - `style.css` – shared styling.
 
-Before publishing, replace `CONTACT_EMAIL` and `DEVELOPER_NAME` in the two HTML files.
+The pages are published in the repository `thomdewit05-design.github.io`.
