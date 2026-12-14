@@ -42,6 +42,46 @@ Ads: a banner under the board from the fourth board on, an interstitial after so
 All game content is generated on the device. There is no user-generated content and no server.
 ```
 
+### Antwoord op Guideline 2.1 (Information Needed)
+
+Apple vroeg na de eerste indiening (december 2026) om meer informatie. Geen nieuwe build nodig. Stuur dit antwoord via "Reply" bij het bericht van Apple, met een schermopname als bijlage, en plak dezelfde tekst in App Review Information > Notes.
+
+Schermopname: maak hem op een echte iPhone met de ingediende build. Start de opname voordat je de app opent. Laat zien: startscherm, een dagelijks bord tot het resultaat, ongedaan maken, een hint, een oefenlevel, het archief en de instellingen.
+
+Controleer vooraf: punt 7 klopt alleen zolang er geen aankoop aan de versie is gekoppeld, en "4+" moet gelijk zijn aan de leeftijdsclassificatie.
+
+```
+Hello,
+
+Thank you for reviewing Tally Trail. Here is the requested information. A screen recording from a physical iPhone is attached.
+
+1. Screen recording
+Attached. It starts with launching the app and shows the home screen, a daily board played to the result screen, undo, a hint, a practice level, the archive and the settings screen. The app has no account registration or login, no user-generated content and no paid content.
+
+2. Purpose and target audience
+Tally Trail is a casual number puzzle for a general audience (ages 4+), aimed at people who enjoy short daily logic and mental arithmetic puzzles. The player sees a grid of digit tiles and a row of target numbers, and draws a path over neighbouring tiles so that the digits add up to one of the targets. A board is solved when all tiles are cleared. The app offers three new boards every day (easy 4x4, medium 5x5, hard 6x6), a day streak, an archive of earlier days and endless practice levels. Its value is a short, relaxing daily brain exercise that can be played offline.
+
+3. Setup and access
+No setup, account or login is needed. On first launch a short playable tutorial explains the rules. After that the home screen shows today's three boards, Practice, Archive and Statistics. To play: tap or drag across neighbouring tiles to build a path; the running sum is shown above the board; release (or tap the last tile again) to submit. All progress is stored locally on the device.
+
+4. External services
+- Google Mobile Ads SDK (AdMob): banner, interstitial and rewarded ads.
+- Google User Messaging Platform (UMP): consent message where required, followed by the App Tracking Transparency prompt.
+The app uses no other external services: no backend, no analytics service, no authentication service, no payment processor and no AI service. Puzzles are generated on the device.
+
+5. Regional differences
+The app works the same in all regions where it is available. The only difference is that users in regions where consent is legally required (for example the EEA and the UK) see Google's consent message before ads are shown. The app is localized in 16 languages; gameplay is identical in every language.
+
+6. Regulated industry or third-party material
+Not applicable. The app does not operate in a regulated industry and contains no third-party protected material. The game design, puzzles and artwork are original.
+
+7. In-App Purchase
+This version does not contain any In-App Purchase. The app is free and supported by ads. Rewarded ads are optional and only start when the user taps a button (extra hint, extra undos, restoring a streak, opening an older archive day).
+
+Kind regards,
+Thom
+```
+
 ### Privacylabels ("App-privacy")
 
 De app zelf verzamelt niets en slaat alles lokaal op. De advertentie-SDK van Google verzamelt wel gegevens. Volgens Googles eigen opgave voor de Mobile Ads SDK (versie 13.12, gelezen op 10 december 2026) vul je in:
