@@ -26,7 +26,7 @@ De teksten noemen alleen wat nu in de app zit (build 2 op TestFlight plus de ver
 | Leeftijdsclassificatie | Beantwoord alle inhoudsvragen met "Geen". Bij de vraag over advertenties: ja, de app toont advertenties. Verwachte uitkomst: 4+. |
 | Copyright | `2026` gevolgd door je eigen naam of bedrijfsnaam |
 | Ondersteunings-URL | verplicht; een pagina of e-mailpagina van jou |
-| Marketing-URL | optioneel |
+| Marketing-URL | `https://thomdewit05-design.github.io/` – nodig: AdMob zoekt `app-ads.txt` op de website uit dit veld, niet op de Support-URL |
 | URL privacybeleid | verplicht, omdat de app advertenties toont; regel jij zelf |
 | Exportnaleving | al geregeld in de app (geen eigen encryptie); er komt geen vraag meer |
 | Inhoudsrechten | de app bevat geen inhoud van derden |
