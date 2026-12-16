@@ -295,7 +295,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				DEVELOPMENT_TEAM = 7BDZ6994AD;
 				PRODUCT_BUNDLE_IDENTIFIER = nl.thomdewit.tallytrail;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -329,7 +329,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				DEVELOPMENT_TEAM = 7BDZ6994AD;
 				PRODUCT_BUNDLE_IDENTIFIER = nl.thomdewit.tallytrail;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -347,7 +347,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				DEVELOPMENT_TEAM = 7BDZ6994AD;
 				PRODUCT_BUNDLE_IDENTIFIER = nl.thomdewit.tallytrail.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -365,7 +365,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				DEVELOPMENT_TEAM = 7BDZ6994AD;
 				PRODUCT_BUNDLE_IDENTIFIER = nl.thomdewit.tallytrail.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
