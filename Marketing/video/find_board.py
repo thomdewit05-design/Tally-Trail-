@@ -4,6 +4,7 @@ The board can be cleared completely, and exactly one path on it adds up to the
 target, so the claim "only one path works" is true.
 Usage: python3 find_board.py [target] [seed]
        python3 find_board.py --check episode-1.json
+       python3 find_board.py --story episode-2.json
 """
 import json, random, sys
 
@@ -71,7 +72,32 @@ def check(file):
     print(f"{file}: solvable, exactly one path gives {e['target']}")
 
 
+def check_story(file):
+    """The wrong moves are legal but strand two tiles; the right ones clear the board."""
+    e = json.load(open(file))
+    size, digits = e["size"], e["digits"]
+    near = lambda a, b: abs(a // size - b // size) + abs(a % size - b % size) == 1
+
+    def play(moves):
+        left, targets = set(range(size * size)), list(e["targets"])
+        for m in moves:
+            cells = m["cells"]
+            assert set(cells) <= left and len(set(cells)) == len(cells) > 1, "tile used twice"
+            assert all(near(a, b) for a, b in zip(cells, cells[1:])), "path is not connected"
+            targets.remove(sum(digits[c] for c in cells))
+            left -= set(cells)
+        return left, targets
+
+    assert play(e["right"]) == (set(), []), "the right moves do not clear the board"
+    left, targets = play(e["wrong"])
+    assert len(left) == 2 and not near(*left) and [sum(digits[c] for c in left)] == targets
+    print(f"{file}: right moves clear the board; wrong moves strand {[digits[c] for c in sorted(left)]}, "
+          f"which add up to the last target {targets[0]} but do not touch")
+
+
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "--story":
+        return check_story(sys.argv[2])
     if len(sys.argv) > 2 and sys.argv[1] == "--check":
         return check(sys.argv[2])
     target = int(sys.argv[1]) if len(sys.argv) > 1 else 21

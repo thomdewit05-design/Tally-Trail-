@@ -1,0 +1,28 @@
+{
+  "scene": "friends.js",
+  "sound": "sound.py",
+  "cover": 0.8,
+  "size": 3,
+  "digits": [1, 2, 3, 4, 7, 8, 6, 5, 9],
+  "targets": [10, 11, 24],
+  "times": { "rewind1": [1.95, 2.9], "sad": 7.35, "rewind2": [9.8, 10.6], "freeze": 14.95, "end": 17.0, "total": 19.2 },
+  "wrong": [
+    { "cells": [6, 7], "start": 3.95, "step": 0.42, "clear": 4.95 },
+    { "cells": [3, 4, 1, 2, 5], "start": 5.35, "step": 0.36, "clear": 7.15 }
+  ],
+  "right": [
+    { "cells": [3, 6], "start": 10.85, "step": 0.4, "clear": 11.65 },
+    { "cells": [2, 5], "start": 11.95, "step": 0.4, "clear": 12.75 },
+    { "cells": [0, 1, 4, 7, 8], "start": 13.05, "step": 0.4, "clear": null }
+  ],
+  "text": [
+    [0, 1.95, "You left him\nbehind.", "#ffffff"],
+    [2.95, 5.2, "Clear the board!", "#ffffff"],
+    [5.2, 7.15, "Easy…", "#ffffff"],
+    [7.75, 9.8, "They can't reach\neach other", "#ffffff"],
+    [10.65, 12.95, "Try again.\nOther way round!", "#ffffff"],
+    [12.95, 14.95, "Take him with you!", "#ffbf3c"],
+    [14.95, 17.0, "Your move.", "#ffbf3c"]
+  ],
+  "end": ["Tally Trail", "Leave no number behind", "Free on the App Store"]
+}
