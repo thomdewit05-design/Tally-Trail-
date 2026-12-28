@@ -3,6 +3,7 @@
 The board can be cleared completely, and exactly one path on it adds up to the
 target, so the claim "only one path works" is true.
 Usage: python3 find_board.py [target] [seed]
+       python3 find_board.py --check episode-1.json
 """
 import json, random, sys
 
@@ -59,7 +60,20 @@ def bends(path):
     return sum(a != b for a, b in zip(steps, steps[1:]))
 
 
+def check(file):
+    e = json.load(open(file))
+    digits, parts = e["digits"], [e["answer"]] + e["rest"]
+    assert sorted(c for p in parts for c in p) == list(range(SIZE * SIZE)), "paths do not cover the board"
+    assert all(b in neighbours(a) for p in parts + [e["demo"]] for a, b in zip(p, p[1:])), "path is not connected"
+    assert sorted(sum(digits[c] for c in p) for p in parts) == e["targets"], "targets do not match the paths"
+    found = paths_for(digits, e["target"])
+    assert found in ([e["answer"]], [e["answer"][::-1]]), f"{len(found)} paths give {e['target']}"
+    print(f"{file}: solvable, exactly one path gives {e['target']}")
+
+
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "--check":
+        return check(sys.argv[2])
     target = int(sys.argv[1]) if len(sys.argv) > 1 else 21
     rng = random.Random(int(sys.argv[2]) if len(sys.argv) > 2 else 1)
     cells = range(SIZE * SIZE)

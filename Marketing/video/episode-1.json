@@ -1,0 +1,19 @@
+{
+  "size": 4,
+  "digits": [3, 9, 1, 9, 6, 4, 6, 7, 8, 5, 4, 9, 2, 7, 6, 9],
+  "target": 21,
+  "targets": [16, 17, 18, 21, 23],
+  "answer": [0, 1, 5, 9],
+  "rest": [[4, 8, 12, 13], [14, 10, 6], [15, 11], [7, 3, 2]],
+  "demo": [14, 15],
+  "text": {
+    "hook": "Can you make 21?",
+    "rule": "Connect neighbouring tiles",
+    "search": "Only one path works",
+    "answer": "Here it is",
+    "solved": "Solved!",
+    "name": "Tally Trail",
+    "pitch": "Three new puzzles every day",
+    "call": "Free on the App Store"
+  }
+}
