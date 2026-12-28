@@ -17,9 +17,9 @@ const at = c => [BX + (c % ep.size) * (S + GAP) + S / 2, BY + Math.floor(c / ep.
 
 // ---------- What happens when ----------
 
-const lonely = t => t < T.rewind1[0] ? 1 : t < T.sad ? 1 - smooth(span(t, T.rewind1[0], 0.7)) :
+let lonely = t => t < T.rewind1[0] ? 1 : t < T.sad ? 1 - smooth(span(t, T.rewind1[0], 0.7)) :
   t < T.rewind2[0] ? smooth(span(t, T.sad, 0.6)) : 1 - smooth(span(t, T.rewind2[0], 0.6));
-const rewinding = t => [T.rewind1, T.rewind2].some(([a, b]) => t >= a && t < b);
+let rewinding = t => [T.rewind1, T.rewind2].some(([a, b]) => t >= a && t < b);
 const wrongMoveOf = c => ep.wrong.find(m => m.cells.includes(c));
 
 // 0 = standing on the board, 1 = jumped off it.
@@ -94,7 +94,7 @@ function words(text, x, y, size, colour, { max = 900, weight = 900, outline = tr
 }
 
 // ---------- A digit with a character ----------
-// mood: happy, joy, sad, wow. look: direction of the eyes, -1..1.
+// mood: happy, joy, sad, wow, shout, sleep. peek: one eye open while asleep. look: direction of the eyes, -1..1.
 
 function friend(digit, p) {
   const colour = COLOURS[digit], dark = shade(colour, -0.32), b = S * 0.41;
@@ -130,12 +130,22 @@ function friend(digit, p) {
   round(-b + 16, mid - b + 11, 2 * b - 32, 20, 10, 'rgba(255,255,255,0.35)');
   words(String(digit), 0, mid + 55, 82, INK, { weight: 900, outline: false });
 
+  if (p.cap) {
+    const top = mid - b, tip = [b + 6 + p.cap * 9, top - 26 + Math.abs(p.cap) * 6];
+    ctx.beginPath(); ctx.moveTo(-b * 0.8, top + 12); ctx.quadraticCurveTo(-b * 0.3, top - 104, tip[0], tip[1]);
+    ctx.quadraticCurveTo(b * 0.45, top - 30, b * 0.8, top + 12); ctx.closePath(); ctx.fillStyle = '#5b5fc7'; ctx.fill();
+    dot(-20, top - 26, 8, 8, GOLD); dot(26, top - 20, 7, 7, GOLD); dot(8, top - 50, 6, 6, GOLD);
+    round(-b * 0.86, top - 4, b * 1.72, 28, 14, '#fff'); dot(tip[0], tip[1], 20, 20, '#fff');
+  }
+
   // Face.
   const ey = mid - 46, sad = p.mood === 'sad', wow = p.mood === 'wow';
   const [lx, ly] = p.look || [0, 0];
   for (const side of [-1, 1]) {
     const ex = side * 31;
-    if (p.mood === 'joy') {
+    if (p.mood === 'sleep' && !(p.peek && side > 0)) {
+      curve([ex - 20, ey - 2, ex, ey + 16, ex + 20, ey - 2], INK, 8);
+    } else if (p.mood === 'joy') {
       curve([ex - 17, ey + 8, ex, ey - 22, ex + 17, ey + 8], INK, 9);
     } else {
       const r = sad ? 29 : wow ? 30 : 26, open = p.blink ? 0.12 : 1;
@@ -145,7 +155,7 @@ function friend(digit, p) {
         dot(px, py, pr, pr, INK);
         dot(px - pr * 0.32, py - pr * 0.38, pr * 0.34, pr * 0.34, '#fff');
         if (sad) dot(px + pr * 0.35, py + pr * 0.4, pr * 0.2, pr * 0.2, '#fff');
-        if (digit === 6 && !p.held && !sad) { ctx.save(); ctx.beginPath(); ctx.ellipse(ex, ey, r + 1, r + 1, 0, 0, 7); ctx.clip(); ctx.fillStyle = dark; ctx.fillRect(ex - r - 1, ey - r - 1, 2 * r + 2, r * 1.05); ctx.restore(); }
+        if (digit === 6 && !p.held && !sad && !wow) { ctx.save(); ctx.beginPath(); ctx.ellipse(ex, ey, r + 1, r + 1, 0, 0, 7); ctx.clip(); ctx.fillStyle = dark; ctx.fillRect(ex - r - 1, ey - r - 1, 2 * r + 2, r * 1.05); ctx.restore(); }
       } else curve([ex - 20, ey, ex + 20, ey], INK, 6);
     }
     const thick = digit === 9 ? 13 : 8, by = ey - 41 + (wow ? -7 : 0) - (digit === 7 && side > 0 ? 8 : 0);
@@ -160,12 +170,19 @@ function friend(digit, p) {
     ctx.quadraticCurveTo(-20, my + 9, -44, my + 4); ctx.quadraticCurveTo(-26, my - 17, 0, my - 9); ctx.fillStyle = INK; ctx.fill();
   } else if (sad) curve([-15, my + 7 + (p.tremble || 0), 0, my - 11, 15, my + 7 - (p.tremble || 0)], INK, 7);
   else if (wow) dot(0, my + 1, 9, 12, INK);
+  else if (p.mood === 'sleep') dot(0, my + 3, 10, 5 + 7 * (p.breath || 0), INK);
+  else if (p.mood === 'shout') { dot(0, my + 5, 26, 21, INK); dot(0, my + 16, 14, 8, '#ff7f8f'); }
   else {
     const w = p.mood === 'joy' ? 23 : 18;
     ctx.beginPath(); ctx.moveTo(-w, my - 9); ctx.quadraticCurveTo(0, my + (p.mood === 'joy' ? 32 : 16), w, my - 9); ctx.closePath();
     ctx.fillStyle = INK; ctx.fill();
   }
   for (const side of [-1, 1]) if (!sad) dot(side * 62, mid - 6, 12, 8, 'rgba(255,90,90,0.28)');
+  if (p.bubble > 0) {
+    const r = p.bubble, x = 14 + r * 0.8, y = my - 2 - r * 0.25;
+    dot(x, y, r, r, 'rgba(190,240,255,0.55)'); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 4; ctx.stroke();
+    dot(x - r * 0.35, y - r * 0.38, r * 0.2, r * 0.14, '#fff');
+  }
   if (p.tear > 0) {
     const k = p.tear, x = -46, y = ey + 24 + k * 78;
     ctx.save(); ctx.globalAlpha *= clamp((1 - k) * 4) * clamp(k * 8);
@@ -285,10 +302,15 @@ function sparkle(m, t) {
 }
 
 function targetRow(t, cold) {
-  const active = current(t), list = t < T.rewind2[0] ? ep.wrong : ep.right;
+  const list = t < T.rewind2[0] ? ep.wrong : ep.right;
   const show = t < T.rewind1[0] ? 0 : t < T.rewind2[0] ? 1 - smooth(span(t, T.sad + 1.35, 0.35)) : smooth(span(t, T.rewind2[0] + 0.3, 0.3));
   const alpha = show * span(t, T.rewind1[0] + 0.3, 0.3);
+  pills(t, list, alpha, cold);
+}
+
+function pills(t, list, alpha, cold) {
   if (alpha <= 0) return;
+  const active = current(t);
   ctx.save(); ctx.globalAlpha = alpha;
   const total = active ? active.cells.slice(0, reached(active, t)).reduce((s, c) => s + ep.digits[c], 0) : 0;
   ep.targets.forEach((value, i) => {
@@ -309,12 +331,16 @@ function curveTick() {
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 14; ctx.lineCap = ctx.lineJoin = 'round'; ctx.stroke();
 }
 
-function endCard(t) {
-  const k = t - T.end, side = 400, y = 790;
-  // The little one climbs up behind the icon and waves.
+// The little one climbs up behind the icon and waves.
+function mascot(t, k, y, side) {
   const up = back(span(k, 0.55, 0.45));
   friend(1, { x: W / 2 + 60, y: y - side / 2 + 150 - up * 190, scale: 1.05, mood: k > 1.1 ? 'joy' : 'wow', arms: 1, wave: 22 * Math.sin(t * 15), look: [0, 0.2],
     squash: -spring(t, T.end + 0.95, 0.14), flying: true, alpha: k > 0.5 ? 1 : 0 });
+}
+
+function endCard(t) {
+  const k = t - T.end, side = 400, y = 790;
+  mascot(t, k, y, side);
   const s = side * back(span(k, 0, 0.4));
   if (s > 0) {
     ctx.save(); ctx.shadowColor = 'rgba(0,20,30,0.5)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 22;
@@ -332,6 +358,46 @@ function endCard(t) {
   });
 }
 
+function slab(cold) {
+  // The board: a slab with a hollow for every tile.
+  ctx.save(); ctx.shadowColor = 'rgba(0,15,25,0.45)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 26;
+  round(BX - 30, BY - 30, SIDE + 60, SIDE + 60, 72, cold > 0.5 ? '#10304a' : '#0b5f70'); ctx.restore();
+  round(BX - 30, BY - 30, SIDE + 60, SIDE + 60, 72, `rgba(11,95,112,${1 - cold})`, 'rgba(255,255,255,0.12)', 4);
+  ep.digits.forEach((_, c) => { const [x, y] = at(c); round(x - S / 2, y - S / 2, S, S, 54, 'rgba(0,18,28,0.3)'); });
+}
+
+function trail(t, active, finger) {
+  if (active) {
+    const cells = active.cells.slice(0, reached(active, t)), line = cells.map(at);
+    if (active.clear === null || cells.length < active.cells.length) line.push(finger);
+    for (const [w, colour] of [[64, 'rgba(255,191,60,0.35)'], [34, '#fff3c9']]) {
+      ctx.beginPath(); line.forEach(p => ctx.lineTo(p[0], p[1]));
+      ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = colour; ctx.stroke();
+    }
+  }
+}
+
+function rewindLines(t) {
+  if (rewinding(t)) {
+    for (let i = 0; i < 16; i++) {
+      const y = (hash(i + Math.floor(t * 30)) * H + t * 900) % H;
+      ctx.fillStyle = `rgba(255,255,255,${0.05 + 0.15 * hash(i * 3 + Math.floor(t * 30))})`; ctx.fillRect(0, y, W, 4 + 22 * hash(i));
+    }
+    ctx.save(); ctx.translate(W / 2 + 10, 345); ctx.fillStyle = '#fff';
+    for (const x of [-95, 15]) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 95, -62); ctx.lineTo(x + 95, 62); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+  }
+}
+
+function captions(t, cold) {
+  for (const [from, to, text, colour] of ep.text) {
+    if (t < from || t >= to) continue;
+    const last = from === T.freeze, k = from === 0 ? 1 : back(span(t, from, 0.25));
+    ctx.save(); ctx.translate(W / 2, 345); ctx.scale(k, k); ctx.rotate(from === 0 || cold > 0.5 ? 0 : -0.02);
+    words(text, 0, 0, last ? 164 : 112, colour, { max: 880 }); ctx.restore();
+  }
+}
+
 function render(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
   const cold = t >= T.end ? 0 : lonely(t);
@@ -343,25 +409,14 @@ function render(t) {
   ctx.save();
   ctx.translate(W / 2 + jolt, BY + SIDE / 2 + jolt * 0.5); ctx.scale(zoom, zoom); ctx.translate(-cx, -cy);
 
-  // The board: a slab with a hollow for every tile.
-  ctx.save(); ctx.shadowColor = 'rgba(0,15,25,0.45)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 26;
-  round(BX - 30, BY - 30, SIDE + 60, SIDE + 60, 72, cold > 0.5 ? '#10304a' : '#0b5f70'); ctx.restore();
-  round(BX - 30, BY - 30, SIDE + 60, SIDE + 60, 72, `rgba(11,95,112,${1 - cold})`, 'rgba(255,255,255,0.12)', 4);
-  ep.digits.forEach((_, c) => { const [x, y] = at(c); round(x - S / 2, y - S / 2, S, S, 54, 'rgba(0,18,28,0.3)'); });
+  slab(cold);
 
   if (cold > 0) { // One lamp for the little one.
     const [x, y] = at(0), g = ctx.createRadialGradient(x, y + 20, 20, x, y + 20, 260);
     g.addColorStop(0, 'rgba(255,225,150,0.4)'); g.addColorStop(1, 'rgba(255,225,150,0)');
     ctx.save(); ctx.globalAlpha = cold; ctx.fillStyle = g; ctx.fillRect(x - 300, y - 300, 600, 600); ctx.restore();
   }
-  if (active) {
-    const cells = active.cells.slice(0, reached(active, t)), line = cells.map(at);
-    if (active.clear === null || cells.length < active.cells.length) line.push(finger);
-    for (const [w, colour] of [[64, 'rgba(255,191,60,0.35)'], [34, '#fff3c9']]) {
-      ctx.beginPath(); line.forEach(p => ctx.lineTo(p[0], p[1]));
-      ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = colour; ctx.stroke();
-    }
-  }
+  trail(t, active, finger);
   const all = ep.digits.map((digit, c) => [digit, pose(c, t, finger)]).filter(x => x[1]);
   all.sort((a, b) => (a[1].flying ? 1 : 0) - (b[1].flying ? 1 : 0)).forEach(([digit, p]) => friend(digit, p));
   moves.forEach(m => sparkle(m, t));
@@ -374,21 +429,8 @@ function render(t) {
     ctx.save(); ctx.globalAlpha = Math.max(cold, t >= T.freeze ? span(t, T.freeze, 0.15) : 0); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
   }
   targetRow(t, cold);
-  if (rewinding(t)) {
-    for (let i = 0; i < 16; i++) {
-      const y = (hash(i + Math.floor(t * 30)) * H + t * 900) % H;
-      ctx.fillStyle = `rgba(255,255,255,${0.05 + 0.15 * hash(i * 3 + Math.floor(t * 30))})`; ctx.fillRect(0, y, W, 4 + 22 * hash(i));
-    }
-    ctx.save(); ctx.translate(W / 2 + 10, 345); ctx.fillStyle = '#fff';
-    for (const x of [-95, 15]) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 95, -62); ctx.lineTo(x + 95, 62); ctx.closePath(); ctx.fill(); }
-    ctx.restore();
-  }
-  for (const [from, to, text, colour] of ep.text) {
-    if (t < from || t >= to) continue;
-    const last = from === T.freeze, k = from === 0 ? 1 : back(span(t, from, 0.25));
-    ctx.save(); ctx.translate(W / 2, 345); ctx.scale(k, k); ctx.rotate(from === 0 || cold > 0.5 ? 0 : -0.02);
-    words(text, 0, 0, last ? 164 : 112, colour, { max: 880 }); ctx.restore();
-  }
+  rewindLines(t);
+  captions(t, cold);
 }
 
 window.setup = async (episode, iconUrl) => {

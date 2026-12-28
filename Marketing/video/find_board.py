@@ -73,7 +73,7 @@ def check(file):
 
 
 def check_story(file):
-    """The wrong moves are legal but strand two tiles; the right ones clear the board."""
+    """The wrong moves are legal but strand one or two tiles; the right ones clear the board."""
     e = json.load(open(file))
     size, digits = e["size"], e["digits"]
     near = lambda a, b: abs(a // size - b // size) + abs(a % size - b % size) == 1
@@ -90,9 +90,9 @@ def check_story(file):
 
     assert play(e["right"]) == (set(), []), "the right moves do not clear the board"
     left, targets = play(e["wrong"])
-    assert len(left) == 2 and not near(*left) and [sum(digits[c] for c in left)] == targets
-    print(f"{file}: right moves clear the board; wrong moves strand {[digits[c] for c in sorted(left)]}, "
-          f"which add up to the last target {targets[0]} but do not touch")
+    assert [sum(digits[c] for c in left)] == targets and (len(left) == 1 or len(left) == 2 and not near(*left))
+    print(f"{file}: right moves clear the board; wrong moves strand {[digits[c] for c in sorted(left)]}, worth the "
+          f"last target {targets[0]}, but {'they do not touch' if len(left) == 2 else 'a path needs two tiles'}")
 
 
 def main():

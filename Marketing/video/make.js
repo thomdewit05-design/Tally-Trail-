@@ -21,7 +21,8 @@ async function open() {
   const browser = await chromium.launch();
   const page = await browser.newPage();
   await page.setContent('<canvas></canvas>');
-  await page.addScriptTag({ path: path.join(__dirname, episode.scene || 'scene.js') });
+  // Later scripts reuse the functions of earlier ones and replace those with the same name.
+  for (const script of [episode.scene || 'scene.js'].flat()) await page.addScriptTag({ path: path.join(__dirname, script) });
   const seconds = await page.evaluate(([e, i]) => window.setup(e, i), [episode, icon]);
   const picture = async (kind, t) => Buffer.from(await page.evaluate(([k, x]) => window[k](x), [kind, t]), 'base64');
   return { browser, seconds, picture };

@@ -35,3 +35,13 @@ The faces exist only in the video, not in the app. Post text:
 > Tally Trail: three new number puzzles every day. Free on the App Store. (Faces only in this video, the puzzles are real.)
 >
 > #puzzle #braingames #numberpuzzle #dailypuzzle #mobilegame
+
+## Episode 3: "He won't wake up."
+
+The sleeping 6. `sleepy.js` builds on `friends.js` and replaces only what differs; `sleepy_sound.py` uses the instruments in `instruments.py`. Same commands as episode 2, with `episode-3.json`.
+
+> Everyone is ready. Except him. 😴 How would YOU wake him up?
+>
+> Tally Trail: three new number puzzles every day. Free on the App Store. (Faces only in this video, the puzzles are real.)
+>
+> #puzzle #braingames #numberpuzzle #dailypuzzle #mobilegame

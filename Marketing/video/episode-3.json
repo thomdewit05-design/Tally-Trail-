@@ -1,0 +1,30 @@
+{
+  "scene": ["friends.js", "sleepy.js"],
+  "sound": "sleepy_sound.py",
+  "cover": 1.2,
+  "size": 3,
+  "digits": [1, 2, 3, 5, 6, 8, 9, 4, 7],
+  "targets": [6, 19, 20],
+  "times": { "pop": 1.5, "shout": [2.0, 3.2], "pokes": [3.6, 3.95, 4.3], "slap": 4.7, "alone": 8.5, "wake": 9.5, "rewind": [12.0, 12.8], "freeze": 16.7, "peek": 17.7, "end": 18.7, "total": 21.2 },
+  "wrong": [
+    { "cells": [1, 2, 5, 8], "start": 5.95, "step": 0.26, "clear": 7.0 },
+    { "cells": [7, 6, 3, 0], "start": 7.25, "step": 0.26, "clear": 8.3 }
+  ],
+  "right": [
+    { "cells": [3, 0], "start": 13.2, "step": 0.32, "clear": 13.85 },
+    { "cells": [6, 7, 8], "start": 14.15, "step": 0.3, "clear": 15.05 },
+    { "cells": [1, 2, 5, 4], "start": 15.35, "step": 0.32, "clear": null }
+  ],
+  "text": [
+    [0, 2.0, "He won't\nwake up.", "#ffffff"],
+    [2.0, 3.2, "WAKE UP!!", "#ffbf3c"],
+    [4.7, 5.8, "Five more\nminutes…", "#ffffff"],
+    [5.8, 8.3, "Fine. We'll go\nwithout him!", "#ffffff"],
+    [9.75, 10.75, "…guys?", "#ffffff"],
+    [10.75, 12.0, "A trail needs\ntwo or more", "#ffffff"],
+    [12.85, 15.05, "OK. Take two!", "#ffffff"],
+    [15.05, 16.7, "We need you,\nbuddy!", "#ffbf3c"],
+    [16.7, 18.7, "Wake him up!", "#ffbf3c"]
+  ],
+  "end": ["Tally Trail", "Worth waking up for", "Free on the App Store"]
+}
